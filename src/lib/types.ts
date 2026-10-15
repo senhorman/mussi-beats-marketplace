@@ -1,0 +1,71 @@
+export type L = { en: string; pt: string };
+export type FileKind = "mp3" | "wav" | "stems";
+export const FILE_KINDS: FileKind[] = ["mp3", "wav", "stems"];
+
+export const LICENSE_TEXT_FIELDS = [
+  "summary",
+  "rights",
+  "limits",
+  "streams",
+  "credit",
+  "monetization",
+  "restrictions",
+  "delivery",
+  "terms",
+] as const;
+export type LicenseTextField = (typeof LICENSE_TEXT_FIELDS)[number];
+
+export interface License extends Record<LicenseTextField, L> {
+  id: string;
+  order: number;
+  name: L;
+  priceCents: number;
+  fileKinds: FileKind[];
+  active: boolean;
+  exclusive: boolean;
+  demo?: boolean;
+}
+
+export type BeatStatus = "draft" | "published" | "archived" | "sold";
+
+export interface Beat {
+  id: string;
+  slug: string;
+  title: string;
+  description: L;
+  genre: string;
+  vibe: string;
+  tags: string[];
+  bpm: number;
+  musicalKey?: string;
+  durationSec: number;
+  releasedAt: string;
+  featured: boolean;
+  status: BeatStatus;
+  coverUrl?: string;
+  coverHue: number;
+  previewUrl?: string;
+  popularity: number;
+  demo?: boolean;
+  licensePrices?: Record<string, number>;
+  disabledLicenses?: string[];
+  /** Storage paths of private sale files. Never public URLs. */
+  privateFiles?: Partial<Record<FileKind, string>>;
+  notes?: string;
+}
+
+export interface StoreSettings {
+  artistName: string;
+  tagline: L;
+  about: L;
+  contactEmail: string;
+  instagram: string;
+  youtube: string;
+  tiktok: string;
+  sellerCountry: string;
+  terms: L;
+  privacy: L;
+  downloadPolicy: L;
+}
+
+export type OrderStatus = "pending" | "paid" | "failed" | "canceled" | "refunded";
