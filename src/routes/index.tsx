@@ -115,7 +115,17 @@ function IndexPage() {
 
   return (
     <div className="space-y-12">
-      <section className="relative overflow-hidden pt-12 pb-16 md:pt-20 md:pb-24 border-b border-border/60 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-background to-background">
+      <section className="relative overflow-hidden pt-12 pb-16 md:pt-20 md:pb-24 border-b border-border/60">
+        {/* Background photo, faded into the page background from the bottom up */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+          <img
+            src="/eu.png"
+            alt=""
+            className="h-full w-full object-cover object-[50%_35%] opacity-30"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent" />
+        </div>
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-6">
           <h1 className="font-display font-black text-4xl sm:text-6xl md:text-7xl tracking-tight text-foreground max-w-4xl mx-auto leading-[1.08]">
             {t("hero.title")}
