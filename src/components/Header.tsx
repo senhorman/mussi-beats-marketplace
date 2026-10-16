@@ -1,6 +1,6 @@
 ﻿import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X, Disc3, Shield, Info, Volume2 } from "lucide-react";
+import { Menu, X, Shield, Info, Volume2 } from "lucide-react";
 import { useI18n } from "../lib/i18n";
 
 export function Header() {
@@ -50,14 +50,10 @@ export function Header() {
         {/* Center: brand / wordmark */}
         <Link
           to="/"
-          className="justify-self-center group flex items-center gap-2.5 text-foreground hover:opacity-90 transition-opacity"
+          className="justify-self-center group text-foreground hover:opacity-90 transition-opacity"
         >
-          <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
-            <Disc3 className="w-4 h-4 animate-spin-slow text-primary" />
-          </div>
-          <span className="font-brand text-xl tracking-tight text-foreground flex items-center gap-1">
+          <span className="font-brand text-2xl tracking-tight text-foreground leading-none">
             MUSSY
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary" />
           </span>
         </Link>
 
