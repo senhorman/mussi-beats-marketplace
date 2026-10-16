@@ -48,14 +48,11 @@ function BrandFlip() {
 
         {/* Back: M logo */}
         <span className="[grid-area:1/1] flex items-center justify-center [backface-visibility:hidden] [transform:rotateY(180deg)]">
-          <span className="relative">
-            <span className="absolute -inset-3 rounded-full bg-primary/25 blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <img
-              src="/m.png"
-              alt="Mussy"
-              className="relative h-8 w-8 sm:h-9 sm:w-9 rounded-xl object-cover"
-            />
-          </span>
+          <img
+            src="/m.png"
+            alt="Mussy"
+            className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl object-cover"
+          />
         </span>
       </span>
     </Link>
