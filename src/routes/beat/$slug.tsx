@@ -139,6 +139,27 @@ function BeatDetailPage() {
           </div>
         }
       />
+
+      <section className="border-t border-border/60 pt-10 sm:pt-14">
+        <div className="grid gap-6 sm:gap-10 sm:grid-cols-[auto_1fr] sm:items-center">
+          <img
+            src="/eu2.jpg"
+            alt="Naamã Gabriel"
+            loading="lazy"
+            className="w-32 h-32 sm:w-44 sm:h-44 rounded-2xl object-cover object-center border border-border"
+          />
+          <div className="space-y-3">
+            <h2 className="font-display font-black text-2xl sm:text-3xl text-foreground">
+              Do you know who produced it?
+            </h2>
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
+              My name is Naamã Gabriel, a Brazilian music producer born and raised in São Paulo.
+              I&rsquo;ve been making music since I was 12 years old, and at 20 I&rsquo;m now
+              pursuing it as a career.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
