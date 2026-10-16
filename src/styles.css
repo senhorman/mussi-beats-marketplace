@@ -124,3 +124,65 @@
     @apply text-xs font-semibold uppercase tracking-[0.2em] text-primary;
   }
 }
+
+@keyframes poster-sway {
+  0% {
+    transform: rotate(-1deg);
+  }
+  50% {
+    transform: rotate(1deg);
+  }
+  100% {
+    transform: rotate(-1deg);
+  }
+}
+
+@keyframes frame-a {
+  0%,
+  49.99% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes frame-b {
+  0%,
+  49.99% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-poster-sway {
+  animation: poster-sway 1.2s step-end infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.animate-frame-a {
+  animation: frame-a 8s step-end infinite;
+}
+
+.animate-frame-b {
+  animation: frame-b 8s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-poster-sway,
+  .animate-frame-a,
+  .animate-frame-b {
+    animation: none;
+  }
+  .animate-frame-a {
+    opacity: 1;
+  }
+  .animate-frame-b {
+    opacity: 0;
+  }
+}

@@ -200,6 +200,36 @@ function IndexPage() {
         )}
       </section>
 
+      <section className="border-t border-border/60 pt-16 pb-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+          <h2 className="animate-poster-sway font-brand font-black text-4xl sm:text-6xl md:text-7xl tracking-tight text-foreground">
+            QUEM SOU EU
+          </h2>
+
+          <div className="relative mx-auto w-64 h-64 sm:w-80 sm:h-80">
+            <img
+              src="/me1.png"
+              alt="Naamã Gabriel"
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover rounded-2xl border border-border animate-frame-a"
+            />
+            <img
+              src="/me2.png"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover rounded-2xl border border-border animate-frame-b"
+            />
+          </div>
+
+          <p className="max-w-2xl mx-auto text-sm sm:text-base text-muted-foreground leading-relaxed">
+            My name is Naamã Gabriel, a Brazilian music producer born and raised in São Paulo.
+            I&rsquo;ve been making music since I was 12 years old, and at 20 I&rsquo;m now pursuing
+            it as a career.
+          </p>
+        </div>
+      </section>
+
       <LicenseModal
         beat={selectedBeatForLicenses}
         open={Boolean(selectedBeatForLicenses)}
