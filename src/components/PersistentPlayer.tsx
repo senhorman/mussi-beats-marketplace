@@ -32,14 +32,37 @@ export function PersistentPlayer() {
 
   if (!current) return null;
 
+  const total = duration || current.durationSec || 0;
+  const progress = total > 0 ? Math.min(100, Math.max(0, (time / total) * 100)) : 0;
+
   return (
     <aside
       aria-label="Audio player"
-      className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-xl border-t border-border shadow-[0_-10px_30px_rgba(0,0,0,0.5)] transition-all animate-in slide-in-from-bottom-4"
+      className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-xl border-t border-border shadow-[0_-10px_30px_rgba(0,0,0,0.5)] animate-in slide-in-from-bottom-4 pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-20 sm:h-22 flex items-center justify-between gap-3 sm:gap-6">
-        {/* Left: Beat info & Cover */}
-        <div className="flex items-center gap-3 min-w-0 max-w-[200px] sm:max-w-[260px] md:max-w-[320px]">
+      {/* Seek fader — full width, pinned to the very top of the player */}
+      <div className="relative h-1.5">
+        <div className="absolute inset-0 bg-muted/60 overflow-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-primary">
+          <div
+            className="h-full bg-primary transition-[width] duration-150 ease-linear"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <input
+          type="range"
+          min={0}
+          max={total || 30}
+          step={0.1}
+          value={time}
+          onChange={(e) => seek(Number(e.target.value))}
+          aria-label={t("player.seek")}
+          className="peer absolute inset-x-0 -top-2 h-5 w-full cursor-pointer appearance-none bg-transparent opacity-0"
+        />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+        {/* Left: cover art + beat info */}
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           <Link
             to="/beat/$slug"
             params={{ slug: current.slug }}
@@ -66,87 +89,67 @@ export function PersistentPlayer() {
             >
               {current.title}
             </Link>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground truncate">
-              <span>Prod. by Mussy</span>
-              <span>•</span>
-              <span className="font-mono text-[11px] text-primary/90">{current.bpm} BPM</span>
+
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0">
+              <span className="truncate">Prod. by Mussy</span>
+              <span className="text-muted-foreground/40">•</span>
+              <span className="font-mono text-[11px] text-primary/90 shrink-0">
+                {current.bpm} BPM
+              </span>
               {current.musicalKey && (
                 <>
-                  <span>•</span>
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    {current.musicalKey}
-                  </span>
+                  <span className="text-muted-foreground/40">•</span>
+                  <span className="font-mono text-[11px] shrink-0">{current.musicalKey}</span>
                 </>
               )}
             </div>
+
+            {error && (
+              <div className="flex items-center gap-1 text-[11px] text-destructive animate-in fade-in pt-0.5">
+                <AlertCircle className="w-3 h-3 shrink-0" />
+                <span className="truncate">{t("player.error")}</span>
+                <button
+                  type="button"
+                  onClick={retry}
+                  className="underline hover:text-foreground inline-flex items-center gap-0.5 font-semibold shrink-0"
+                >
+                  <RefreshCw className="w-2.5 h-2.5" />
+                  {t("player.retry")}
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Center: Controls & Timeline */}
-        <div className="flex-1 max-w-xl flex flex-col items-center justify-center gap-1.5 px-2">
-          {/* Play/Pause Button */}
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => toggle(current)}
-              disabled={loading}
-              className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:scale-105 active:scale-95 transition-transform disabled:opacity-70 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-              aria-label={
-                playing
-                  ? t("beat.pause", { title: current.title })
-                  : t("beat.play", { title: current.title })
-              }
-            >
-              {loading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : playing ? (
-                <Pause className="w-5 h-5 fill-current" />
-              ) : (
-                <Play className="w-5 h-5 fill-current ml-0.5" />
-              )}
-            </button>
-          </div>
+        {/* Right: time, play/pause and (desktop) volume + open */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span className="font-mono text-[11px] text-muted-foreground tabular-nums whitespace-nowrap">
+            <span className="text-foreground/90">{formatDuration(time)}</span>
+            <span className="mx-0.5 text-muted-foreground/50">/</span>
+            <span>{formatDuration(total)}</span>
+          </span>
 
-          {/* Scrubber timeline */}
-          <div className="w-full flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
-            <span className="w-9 text-right tabular-nums">{formatDuration(time)}</span>
-            <div className="flex-1 relative flex items-center group py-1">
-              <input
-                type="range"
-                min={0}
-                max={duration || current.durationSec || 30}
-                step={0.1}
-                value={time}
-                onChange={(e) => seek(Number(e.target.value))}
-                aria-label={t("player.seek")}
-                className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary focus:outline-none focus:ring-1 focus:ring-primary"
-              />
-            </div>
-            <span className="w-9 text-left tabular-nums">
-              {formatDuration(duration || current.durationSec || 30)}
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={() => toggle(current)}
+            disabled={loading}
+            className="w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:scale-105 active:scale-95 transition-transform disabled:opacity-70 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+            aria-label={
+              playing
+                ? t("beat.pause", { title: current.title })
+                : t("beat.play", { title: current.title })
+            }
+          >
+            {loading ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : playing ? (
+              <Pause className="w-5 h-5 fill-current" />
+            ) : (
+              <Play className="w-5 h-5 fill-current ml-0.5" />
+            )}
+          </button>
 
-          {/* Discreet Audio Error message */}
-          {error && (
-            <div className="flex items-center gap-1 text-[11px] text-destructive animate-in fade-in">
-              <AlertCircle className="w-3.5 h-3.5" />
-              <span>{t("player.error")}</span>
-              <button
-                type="button"
-                onClick={retry}
-                className="underline hover:text-foreground inline-flex items-center gap-0.5 ml-1 font-semibold"
-              >
-                <RefreshCw className="w-2.5 h-2.5" />
-                {t("player.retry")}
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Right: Volume & Beat Details link */}
-        <div className="hidden md:flex items-center gap-3 w-48 justify-end">
-          <div className="flex items-center gap-2 w-32">
+          <div className="hidden md:flex items-center gap-2 w-32 pl-3 border-l border-border/60">
             <button
               type="button"
               onClick={() => setVolume(volume > 0 ? 0 : 0.8)}
@@ -174,7 +177,7 @@ export function PersistentPlayer() {
           <Link
             to="/beat/$slug"
             params={{ slug: current.slug }}
-            className="text-xs font-semibold px-2.5 py-1.5 rounded-md bg-surface hover:bg-muted text-foreground border border-border/60 transition-colors shrink-0"
+            className="hidden md:inline-flex text-xs font-semibold px-2.5 py-1.5 rounded-md bg-surface hover:bg-muted text-foreground border border-border/60 transition-colors shrink-0"
           >
             {t("player.open")}
           </Link>
