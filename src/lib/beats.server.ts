@@ -16,7 +16,8 @@ export async function listPublished(): Promise<Beat[]> {
     .from(beats)
     .where(eq(beats.status, "published"))
     .orderBy(desc(beats.createdAt));
-  return rows.map(rowToBeat);
+  const { enrichWithPayhipPrices } = await import("./payhip.server");
+  return enrichWithPayhipPrices(rows.map(rowToBeat));
 }
 
 /** Every beat incl. drafts. Admin only. */

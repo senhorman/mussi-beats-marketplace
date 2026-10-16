@@ -665,6 +665,11 @@ function AdminDashboardPage() {
                     placeholder="29.99"
                     className="w-full px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none"
                   />
+                  <p className="text-[11px] text-muted-foreground">
+                    {lang === "pt"
+                      ? "O preço exibido na loja é buscado no Payhip (link abaixo). Este valor é só reserva, caso o Payhip não possa ser lido."
+                      : "The price shown in the store is fetched from Payhip (link below). This value is only a fallback when Payhip can't be read."}
+                  </p>
                 </div>
                 <div className="space-y-1">
                   <label className="font-semibold text-foreground">

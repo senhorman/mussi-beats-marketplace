@@ -4,7 +4,7 @@ import type { Beat, License } from "../lib/types";
 import { usePlayer } from "../lib/player";
 import { useI18n } from "../lib/i18n";
 import { formatDuration, formatUSD } from "../lib/money";
-import { priceFor, licensesFor } from "../lib/catalog";
+import { startingPrice } from "../lib/catalog";
 import { CoverArt } from "./CoverArt";
 import { toast } from "sonner";
 
@@ -19,8 +19,7 @@ export function BeatRow({ beat, licenses, onOpenLicenses }: BeatRowProps) {
   const { t } = useI18n();
 
   const isCurrentPlaying = current?.id === beat.id && playing;
-  const availableLicenses = licensesFor(beat, licenses);
-  const minPrice = availableLicenses.reduce((min, l) => Math.min(min, priceFor(beat, l)), Infinity);
+  const price = startingPrice(beat, licenses);
 
   const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -149,7 +148,7 @@ export function BeatRow({ beat, licenses, onOpenLicenses }: BeatRowProps) {
         >
           <ShoppingBag className="w-3.5 h-3.5" />
           <span className="tabular-nums">
-            {Number.isFinite(minPrice) ? formatUSD(minPrice) : t("beat.licenses")}
+            {price !== null ? formatUSD(price) : t("beat.licenses")}
           </span>
         </button>
       </div>
