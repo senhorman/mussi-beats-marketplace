@@ -1,5 +1,4 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
-import { Disc3, Music2, Mail, ExternalLink, Instagram, Youtube, Sparkles } from "lucide-react";
 import { useCatalog } from "../lib/catalog";
 import { useI18n } from "../lib/i18n";
 import { PRODUCER_NAME } from "../lib/config";
@@ -27,7 +26,6 @@ function AboutPage() {
       {/* Hero Header */}
       <div className="text-center space-y-4">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold uppercase tracking-wider">
-          <Sparkles className="w-3.5 h-3.5" />
           <span>{lang === "pt" ? "Sobre o Produtor" : "About the Producer"}</span>
         </div>
         <h1 className="font-display font-black text-4xl sm:text-5xl text-foreground tracking-tight">

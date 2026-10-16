@@ -1,6 +1,6 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
-import { Disc3, Sparkles, AlertCircle, ArrowDown, Music2, RefreshCw } from "lucide-react";
+import { Disc3, AlertCircle, ArrowDown, Music2, RefreshCw } from "lucide-react";
 import { useCatalog, startingPrice } from "../lib/catalog";
 import { useI18n } from "../lib/i18n";
 import { BeatRow } from "../components/BeatRow";
@@ -117,11 +117,6 @@ function IndexPage() {
     <div className="space-y-12">
       <section className="relative overflow-hidden pt-12 pb-16 md:pt-20 md:pb-24 border-b border-border/60 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-background to-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs font-semibold uppercase tracking-wider animate-in fade-in">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{t("hero.eyebrow")}</span>
-          </div>
-
           <h1 className="font-display font-black text-4xl sm:text-6xl md:text-7xl tracking-tight text-foreground max-w-4xl mx-auto leading-[1.08]">
             {t("hero.title")}
           </h1>
@@ -162,7 +157,6 @@ function IndexPage() {
         {!filters.search && !filters.selectedTag && featuredBeats.length > 0 && (
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-primary" />
               <h2 className="font-display font-bold text-lg text-foreground tracking-tight">
                 {t("catalog.featured")}
               </h2>

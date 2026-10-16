@@ -12,7 +12,6 @@ import {
   Copy,
   Link2,
   RefreshCw,
-  Sparkles,
 } from "lucide-react";
 import { useCatalog, licensesFor, startingPrice } from "../../lib/catalog";
 import { usePlayer } from "../../lib/player";
@@ -172,8 +171,7 @@ function ProductPage() {
           <div className="space-y-2">
             <div className="flex items-center gap-3">
               {beat.featured && (
-                <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-wider border border-primary/30 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" />
+                <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-wider border border-primary/30">
                   {t("catalog.featured")}
                 </span>
               )}
