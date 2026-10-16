@@ -221,7 +221,7 @@ function IndexPage() {
               willChange: "transform",
             }}
           >
-            QUEM SOU EU
+            WHO I AM
           </h2>
 
           <div className="relative mx-auto w-72 h-72 sm:w-96 sm:h-96">
