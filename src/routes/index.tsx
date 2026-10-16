@@ -1,5 +1,5 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Disc3, AlertCircle, Music2, RefreshCw, ArrowRight } from "lucide-react";
 import { useCatalog } from "../lib/catalog";
 import { useI18n } from "../lib/i18n";
@@ -23,6 +23,7 @@ function IndexPage() {
   const [search, setSearch] = useState("");
   const [frame, setFrame] = useState(0);
   const [tilt, setTilt] = useState(-1);
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
 
   const beats = catalog?.beats ?? [];
   const licenses = catalog?.licenses ?? [];
@@ -58,6 +59,26 @@ function IndexPage() {
     };
   }, []);
 
+  useEffect(() => {
+    const el = heroVideoRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.pause();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) void el.play().catch(() => {});
+        else el.pause();
+      },
+      { threshold: 0.01 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   const scrollToCatalog = () => {
     const el = document.getElementById("catalog-section");
     if (el) el.scrollIntoView({ behavior: "smooth" });
@@ -69,13 +90,16 @@ function IndexPage() {
         {/* Background video, faded into the page background from the bottom up */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
           <video
+            ref={heroVideoRef}
             autoPlay
             loop
             muted
             playsInline
             preload="metadata"
+            poster="/hero-poster.webp"
             className="h-full w-full object-cover object-[50%_35%] opacity-20"
           >
+            <source src="/hero.webm" type="video/webm" />
             <source src="/hero.mp4" type="video/mp4" />
           </video>
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent" />
@@ -234,17 +258,23 @@ function IndexPage() {
             }}
           >
             <img
-              src="/me1.png"
+              src="/me1.webp"
               alt="Naamã Gabriel"
               loading="lazy"
+              decoding="async"
+              width={768}
+              height={768}
               style={{ opacity: frame === 0 ? 1 : 0 }}
               className="absolute inset-0 w-full h-full object-cover"
             />
             <img
-              src="/me2.png"
+              src="/me2.webp"
               alt=""
               aria-hidden="true"
               loading="lazy"
+              decoding="async"
+              width={768}
+              height={768}
               style={{ opacity: frame === 1 ? 1 : 0 }}
               className="absolute inset-0 w-full h-full object-cover"
             />

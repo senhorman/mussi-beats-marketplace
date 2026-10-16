@@ -143,9 +143,12 @@ function BeatDetailPage() {
       <section className="border-t border-border/60 pt-10 sm:pt-14">
         <div className="grid gap-6 sm:gap-10 sm:grid-cols-[auto_1fr] sm:items-center">
           <img
-            src="/eu2.jpg"
+            src="/eu2.webp"
             alt="Naamã Gabriel"
             loading="lazy"
+            decoding="async"
+            width={498}
+            height={663}
             className="w-32 h-32 sm:w-44 sm:h-44 rounded-2xl object-cover object-center border border-border"
           />
           <div className="space-y-3">
