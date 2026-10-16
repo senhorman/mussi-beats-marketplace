@@ -49,7 +49,7 @@ function IndexPage() {
   const visibleBeats = filteredBeats.slice(0, HOME_LIMIT);
 
   useEffect(() => {
-    const frameId = setInterval(() => setFrame((f) => (f === 0 ? 1 : 0)), 4000);
+    const frameId = setInterval(() => setFrame((f) => (f === 0 ? 1 : 0)), 2000);
     const tiltId = setInterval(() => setTilt((t) => (t < 0 ? 1 : -1)), 650);
     return () => {
       clearInterval(frameId);
@@ -224,13 +224,13 @@ function IndexPage() {
             QUEM SOU EU
           </h2>
 
-          <div className="relative mx-auto w-64 h-64 sm:w-80 sm:h-80">
+          <div className="relative mx-auto w-72 h-72 sm:w-96 sm:h-96">
             <img
               src="/me1.png"
               alt="Naamã Gabriel"
               loading="lazy"
               style={{ opacity: frame === 0 ? 1 : 0 }}
-              className="absolute inset-0 w-full h-full object-cover rounded-2xl border border-border"
+              className="absolute inset-0 w-full h-full object-cover"
             />
             <img
               src="/me2.png"
@@ -238,7 +238,7 @@ function IndexPage() {
               aria-hidden="true"
               loading="lazy"
               style={{ opacity: frame === 1 ? 1 : 0 }}
-              className="absolute inset-0 w-full h-full object-cover rounded-2xl border border-border"
+              className="absolute inset-0 w-full h-full object-cover"
             />
           </div>
 
