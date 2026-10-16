@@ -1,7 +1,6 @@
 ﻿import { queryOptions, useQuery } from "@tanstack/react-query";
 import { DEFAULT_SETTINGS } from "./config";
 import { DEMO_BEATS, DEMO_LICENSES } from "./demo-data";
-import { fb, firebaseConfigured } from "./firebase";
 import type { Beat, License, StoreSettings } from "./types";
 
 export interface Catalog {
