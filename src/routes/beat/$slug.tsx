@@ -1,5 +1,5 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
-import { Share2, ArrowLeft, Zap, ExternalLink } from "lucide-react";
+import { Share2, ArrowLeft, ExternalLink } from "lucide-react";
 import { useCatalog } from "../../lib/catalog";
 import { usePlayer } from "../../lib/player";
 import { useI18n } from "../../lib/i18n";
@@ -105,9 +105,8 @@ function BeatDetailPage() {
                 href={beat.payhipUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:scale-102 active:scale-98 transition-all"
+                className="inline-flex items-center px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 active:scale-98 transition-colors"
               >
-                <Zap className="w-4 h-4 fill-current" />
                 <span>
                   {lang === "pt" ? "Comprar via Payhip" : "Buy on Payhip"}
                   {beat.priceCents ? ` · ${formatUSD(beat.priceCents)}` : ""}
