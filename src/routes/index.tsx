@@ -62,21 +62,48 @@ function IndexPage() {
   useEffect(() => {
     const el = heroVideoRef.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.pause();
-      return;
+
+    const tryPlay = () => {
+      void el.play().catch(() => {});
+    };
+
+    function removeInteract() {
+      window.removeEventListener("pointerdown", onInteract);
+      window.removeEventListener("touchstart", onInteract);
+      window.removeEventListener("keydown", onInteract);
+      window.removeEventListener("scroll", onInteract);
     }
+    function onInteract() {
+      tryPlay();
+      removeInteract();
+    }
+
+    tryPlay();
+    el.addEventListener("canplay", tryPlay);
+    el.addEventListener("loadeddata", tryPlay);
+
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
-        if (entry.isIntersecting) void el.play().catch(() => {});
+        if (entry.isIntersecting) tryPlay();
         else el.pause();
       },
       { threshold: 0.01 },
     );
     io.observe(el);
-    return () => io.disconnect();
+
+    window.addEventListener("pointerdown", onInteract, { passive: true });
+    window.addEventListener("touchstart", onInteract, { passive: true });
+    window.addEventListener("keydown", onInteract);
+    window.addEventListener("scroll", onInteract, { passive: true });
+
+    return () => {
+      io.disconnect();
+      el.removeEventListener("canplay", tryPlay);
+      el.removeEventListener("loadeddata", tryPlay);
+      removeInteract();
+    };
   }, []);
 
   const scrollToCatalog = () => {
@@ -95,7 +122,7 @@ function IndexPage() {
             loop
             muted
             playsInline
-            preload="metadata"
+            preload="auto"
             poster="/hero-poster.webp"
             onEnded={(event) => {
               const el = event.currentTarget;
