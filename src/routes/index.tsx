@@ -49,7 +49,7 @@ function IndexPage() {
   const visibleBeats = filteredBeats.slice(0, HOME_LIMIT);
 
   useEffect(() => {
-    const frameId = setInterval(() => setFrame((f) => (f === 0 ? 1 : 0)), 2000);
+    const frameId = setInterval(() => setFrame((f) => (f === 0 ? 1 : 0)), 1500);
     const tiltId = setInterval(() => setTilt((t) => (t < 0 ? 1 : -1)), 650);
     return () => {
       clearInterval(frameId);
@@ -242,7 +242,7 @@ function IndexPage() {
             />
           </div>
 
-          <p className="max-w-2xl mx-auto text-sm sm:text-base text-muted-foreground leading-relaxed">
+          <p className="max-w-2xl mx-auto text-base sm:text-lg text-muted-foreground leading-relaxed">
             My name is Naamã Gabriel, a Brazilian music producer born and raised in São Paulo.
             I&rsquo;ve been making music since I was 12 years old, and at 20 I&rsquo;m now pursuing
             it as a career.
