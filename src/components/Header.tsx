@@ -1,7 +1,66 @@
 ﻿import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X, Shield, Info, Volume2 } from "lucide-react";
 import { useI18n } from "../lib/i18n";
+
+function BrandFlip() {
+  const [showLogo, setShowLogo] = useState(false);
+  const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    if (hovered) return;
+    const id = window.setInterval(() => setShowLogo((v) => !v), 3800);
+    return () => window.clearInterval(id);
+  }, [hovered]);
+
+  return (
+    <Link
+      to="/"
+      aria-label="Mussy — home"
+      className="justify-self-center group [perspective:900px] focus-visible:outline-none"
+      onMouseEnter={() => {
+        setHovered(true);
+        setShowLogo(true);
+      }}
+      onMouseLeave={() => {
+        setHovered(false);
+        setShowLogo(false);
+      }}
+      onFocus={() => {
+        setHovered(true);
+        setShowLogo(true);
+      }}
+      onBlur={() => {
+        setHovered(false);
+        setShowLogo(false);
+      }}
+    >
+      <span
+        className="relative grid [transform-style:preserve-3d] transition-transform duration-700 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+        style={{ transform: showLogo ? "rotateY(180deg)" : "rotateY(0deg)" }}
+      >
+        {/* Front: wordmark */}
+        <span className="[grid-area:1/1] flex items-center justify-center [backface-visibility:hidden]">
+          <span className="font-brand font-black text-2xl sm:text-3xl tracking-tight text-foreground leading-none">
+            MUSSY
+          </span>
+        </span>
+
+        {/* Back: M logo */}
+        <span className="[grid-area:1/1] flex items-center justify-center [backface-visibility:hidden] [transform:rotateY(180deg)]">
+          <span className="relative">
+            <span className="absolute -inset-3 rounded-full bg-primary/25 blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <img
+              src="/m.png"
+              alt="Mussy"
+              className="relative h-8 w-8 sm:h-9 sm:w-9 rounded-xl object-cover border border-border shadow-md ring-1 ring-white/10"
+            />
+          </span>
+        </span>
+      </span>
+    </Link>
+  );
+}
 
 export function Header() {
   const { lang, setLang, t } = useI18n();
@@ -47,15 +106,8 @@ export function Header() {
           </nav>
         </div>
 
-        {/* Center: brand / wordmark */}
-        <Link
-          to="/"
-          className="justify-self-center group text-foreground hover:opacity-90 transition-opacity"
-        >
-          <span className="font-brand font-black text-2xl sm:text-3xl tracking-tight text-foreground leading-none">
-            MUSSY
-          </span>
-        </Link>
+        {/* Center: brand / wordmark with flip to M logo */}
+        <BrandFlip />
 
         {/* Right: language switcher */}
         <div className="flex items-center justify-end">
