@@ -1,5 +1,5 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Disc3, AlertCircle, Music2, RefreshCw, ArrowRight } from "lucide-react";
 import { useCatalog } from "../lib/catalog";
 import { useI18n } from "../lib/i18n";
@@ -20,6 +20,8 @@ function IndexPage() {
 
   const [selectedBeatForLicenses, setSelectedBeatForLicenses] = useState<Beat | null>(null);
   const [search, setSearch] = useState("");
+  const [frame, setFrame] = useState(0);
+  const [tilt, setTilt] = useState(-1);
 
   const beats = catalog?.beats ?? [];
   const licenses = catalog?.licenses ?? [];
@@ -45,6 +47,15 @@ function IndexPage() {
   }, [beats, search]);
 
   const visibleBeats = filteredBeats.slice(0, HOME_LIMIT);
+
+  useEffect(() => {
+    const frameId = setInterval(() => setFrame((f) => (f === 0 ? 1 : 0)), 4000);
+    const tiltId = setInterval(() => setTilt((t) => (t < 0 ? 1 : -1)), 650);
+    return () => {
+      clearInterval(frameId);
+      clearInterval(tiltId);
+    };
+  }, []);
 
   const scrollToCatalog = () => {
     const el = document.getElementById("catalog-section");
@@ -202,7 +213,14 @@ function IndexPage() {
 
       <section className="border-t border-border/60 pt-16 pb-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          <h2 className="animate-poster-sway font-brand font-black text-4xl sm:text-6xl md:text-7xl tracking-tight text-foreground">
+          <h2
+            className="font-brand font-black text-4xl sm:text-6xl md:text-7xl tracking-tight text-foreground"
+            style={{
+              transform: `rotate(${tilt}deg)`,
+              transformOrigin: "center",
+              willChange: "transform",
+            }}
+          >
             QUEM SOU EU
           </h2>
 
@@ -211,14 +229,16 @@ function IndexPage() {
               src="/me1.png"
               alt="Naamã Gabriel"
               loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover rounded-2xl border border-border animate-frame-a"
+              style={{ opacity: frame === 0 ? 1 : 0 }}
+              className="absolute inset-0 w-full h-full object-cover rounded-2xl border border-border"
             />
             <img
               src="/me2.png"
               alt=""
               aria-hidden="true"
               loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover rounded-2xl border border-border animate-frame-b"
+              style={{ opacity: frame === 1 ? 1 : 0 }}
+              className="absolute inset-0 w-full h-full object-cover rounded-2xl border border-border"
             />
           </div>
 
