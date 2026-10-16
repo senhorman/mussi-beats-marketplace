@@ -1,8 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Lock, KeyRound, Loader2, ArrowLeft } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { isCurrentUserAdmin } from "../../lib/beats-db";
+import { adminLogin } from "../../lib/auth.functions";
 import { useI18n } from "../../lib/i18n";
 import { toast } from "sonner";
 
@@ -23,79 +22,19 @@ function AdminLoginPage() {
   const { lang } = useI18n();
   const pt = lang === "pt";
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-
-  const resendConfirmation = async () => {
-    if (!email.trim()) {
-      toast.error(pt ? "Informe seu e-mail primeiro." : "Enter your email first.");
-      return;
-    }
-    setLoading(true);
-    try {
-      const { error } = await supabase.auth.resend({
-        type: "signup",
-        email: email.trim(),
-        options: { emailRedirectTo: `${window.location.origin}/admin` },
-      });
-      if (error) throw error;
-      toast.success(
-        pt
-          ? "E-mail de confirmação reenviado. Verifique sua caixa de entrada."
-          : "Confirmation email resent. Check your inbox.",
-      );
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : pt ? "Não foi possível reenviar." : "Couldn't resend.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/admin` },
-        });
-        if (error) throw error;
-        if (!data.session) {
-          toast.success(
-            pt
-              ? "Conta criada! Confirme pelo link enviado ao seu e-mail e depois entre."
-              : "Account created! Confirm via the link sent to your email, then sign in.",
-          );
-          setMode("login");
-          return;
-        }
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) throw error;
-      }
-      if (!(await isCurrentUserAdmin())) {
-        await supabase.auth.signOut();
-        toast.error(
-          pt ? "Esta conta não tem acesso de administrador." : "This account has no admin access.",
-        );
-        return;
-      }
+      await adminLogin({ data: { email: email.trim(), password } });
       toast.success(pt ? "Bem-vindo ao painel!" : "Welcome back!");
       navigate({ to: "/admin" });
-    } catch (err) {
-      toast.error(
-        err instanceof Error
-          ? err.message
-          : pt
-            ? "Falha na autenticação."
-            : "Authentication failed.",
-      );
+    } catch {
+      toast.error(pt ? "E-mail ou senha inválidos." : "Invalid email or password.");
     } finally {
       setLoading(false);
     }
@@ -119,22 +58,10 @@ function AdminLoginPage() {
             <Lock className="w-6 h-6" />
           </div>
           <h1 className="font-display font-black text-2xl text-foreground">
-            {mode === "signup"
-              ? pt
-                ? "Primeiro acesso"
-                : "First access"
-              : pt
-                ? "Painel do Produtor"
-                : "Producer Admin"}
+            {pt ? "Painel do Produtor" : "Producer Admin"}
           </h1>
           <p className="text-xs text-muted-foreground">
-            {mode === "signup"
-              ? pt
-                ? "Crie a senha do administrador usando o e-mail do dono da loja."
-                : "Create the admin password using the store owner's email."
-              : pt
-                ? "Área restrita ao proprietário da loja."
-                : "Private area for the store owner."}
+            {pt ? "Área restrita ao proprietário da loja." : "Private area for the store owner."}
           </p>
         </div>
         <form onSubmit={submit} className="space-y-4">
@@ -155,7 +82,6 @@ function AdminLoginPage() {
             <input
               type="password"
               required
-              minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={inputCls}
@@ -171,40 +97,9 @@ function AdminLoginPage() {
             ) : (
               <KeyRound className="w-4 h-4" />
             )}
-            <span>
-              {mode === "signup"
-                ? pt
-                  ? "Criar senha"
-                  : "Create password"
-                : pt
-                  ? "Entrar"
-                  : "Sign in"}
-            </span>
+            <span>{pt ? "Entrar" : "Sign in"}</span>
           </button>
         </form>
-        <button
-          type="button"
-          onClick={() => setMode(mode === "login" ? "signup" : "login")}
-          className="w-full text-xs text-muted-foreground hover:text-primary underline"
-        >
-          {mode === "login"
-            ? pt
-              ? "Primeiro acesso? Criar senha do admin"
-              : "First time? Create admin password"
-            : pt
-              ? "Já tenho senha — entrar"
-              : "I already have a password — sign in"}
-        </button>
-        <button
-          type="button"
-          onClick={resendConfirmation}
-          disabled={loading}
-          className="w-full text-[11px] text-muted-foreground/80 hover:text-primary underline disabled:opacity-50"
-        >
-          {pt
-            ? "Não recebeu o e-mail de confirmação? Reenviar"
-            : "Didn't get the confirmation email? Resend"}
-        </button>
       </div>
     </div>
   );

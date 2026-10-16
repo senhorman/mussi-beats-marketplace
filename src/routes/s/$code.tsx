@@ -1,11 +1,11 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { findBeatByShortCode } from "../../lib/beats-db";
+import { findBeatByShortCode } from "../../lib/beats.functions";
 
 export const Route = createFileRoute("/s/$code")({
   loader: async ({ params }) => {
     let slug: string | undefined;
     try {
-      const beat = await findBeatByShortCode(params.code);
+      const beat = await findBeatByShortCode({ data: params.code });
       slug = beat?.slug;
     } catch {
       slug = undefined;

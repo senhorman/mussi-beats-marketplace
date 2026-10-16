@@ -26,15 +26,14 @@ import { CoverArt } from "../../components/CoverArt";
 import type { Beat, License } from "../../lib/types";
 import { parseYoutubeId } from "../../lib/youtube";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { adminLogout, isCurrentUserAdmin } from "../../lib/auth.functions";
 import {
   assignShortCode,
   deleteBeat,
   fetchAllBeatsAdmin,
-  imageFileToDataUrl,
-  isCurrentUserAdmin,
   saveBeat,
-} from "../../lib/beats-db";
+} from "../../lib/beats.functions";
+import { imageFileToDataUrl } from "../../lib/image";
 import { generateShortCode, productUrl, shortUrl } from "../../lib/shortlink";
 
 export const Route = createFileRoute("/admin/")({
@@ -84,7 +83,7 @@ function AdminDashboardPage() {
 
   const persist = async (beat: Beat, msg: string) => {
     try {
-      await saveBeat(beat);
+      await saveBeat({ data: beat });
       toast.success(msg);
       await reload();
     } catch (e) {
@@ -127,7 +126,7 @@ function AdminDashboardPage() {
   }, [catalog]);
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    await adminLogout();
     toast.info(lang === "pt" ? "Sessão encerrada." : "Logged out.");
     navigate({ to: "/admin/login", replace: true });
   };
@@ -169,7 +168,7 @@ function AdminDashboardPage() {
   const handleDeleteBeat = async (beatId: string) => {
     if (!window.confirm("Tem certeza que deseja excluir este beat?")) return;
     try {
-      await deleteBeat(beatId);
+      await deleteBeat({ data: beatId });
       toast.success("Beat removido.");
       await reload();
     } catch (e) {
@@ -208,7 +207,7 @@ function AdminDashboardPage() {
       const code = generateShortCode(taken);
       taken.push(code);
       try {
-        await assignShortCode({ ...b, shortCode: code }, code);
+        await assignShortCode({ data: { ...b, shortCode: code } });
         count++;
       } catch {
         /* ignore individual failures */

@@ -1,12 +1,17 @@
-<!-- LOVABLE:BEGIN -->
+# Project notes
 
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+Mussy beat store. This project is deployed on **Vercel** (framework preset
+`tanstack-start`, built with Nitro) and stores data in **Turso** (libSQL) via
+Drizzle ORM, all server-side.
 
-<!-- LOVABLE:END -->
+## Git
+
+Avoid rewriting published git history — force pushing, or rebasing / amending /
+squashing commits that are already pushed to `main`.
+
+## Conventions
+
+- Keep all database access inside TanStack Start server functions
+  (`createServerFn`); never import the Turso client from client code.
+- The admin session is a signed, HTTP-only cookie; secrets live only in env vars.
+- No payment or file delivery logic here — everything goes through Payhip.

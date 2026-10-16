@@ -19,7 +19,8 @@ import { usePlayer } from "../../lib/player";
 import { useI18n } from "../../lib/i18n";
 import { formatDuration, formatUSD } from "../../lib/money";
 import { CoverArt } from "../../components/CoverArt";
-import { assignShortCode, isCurrentUserAdmin } from "../../lib/beats-db";
+import { isCurrentUserAdmin } from "../../lib/auth.functions";
+import { assignShortCode } from "../../lib/beats.functions";
 import { generateShortCode, productUrl, shortUrl } from "../../lib/shortlink";
 import { toast } from "sonner";
 
@@ -114,7 +115,7 @@ function ProductPage() {
     setGenerating(true);
     try {
       const newCode = generateShortCode(beats.map((b) => b.shortCode).filter(Boolean) as string[]);
-      await assignShortCode({ ...beat, shortCode: newCode }, newCode);
+      await assignShortCode({ data: { ...beat, shortCode: newCode } });
       await queryClient.invalidateQueries({ queryKey: ["catalog"] });
       toast.success(lang === "pt" ? "Link curto criado!" : "Short link created!");
     } catch (e) {

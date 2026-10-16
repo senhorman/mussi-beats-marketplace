@@ -1,6 +1,6 @@
 import type { StoreSettings } from "./types";
 
-/** Store-level constants. Editable values also live in Firestore (storeSettings/public). */
+/** Store-level constants for the storefront. */
 export const CURRENCY = "USD";
 export const PRODUCER_NAME = "Mussy";
 

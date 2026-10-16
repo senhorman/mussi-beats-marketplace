@@ -4,7 +4,7 @@ import { DEMO_BEATS, DEMO_LICENSES } from "./demo-data";
 import type { Beat, License, StoreSettings } from "./types";
 
 export interface Catalog {
-  source: "demo" | "firebase" | "local";
+  source: "demo" | "db";
   beats: Beat[];
   licenses: License[];
   settings: StoreSettings;
@@ -43,10 +43,10 @@ export function savePublishedCatalog(catalog: PublishedCatalog): void {
 
 async function loadCatalog(): Promise<Catalog> {
   try {
-    const { fetchPublishedBeats } = await import("./beats-db");
+    const { fetchPublishedBeats } = await import("./beats.functions");
     const beats = await fetchPublishedBeats();
     if (beats.length) {
-      return { source: "local", beats, licenses: DEMO_LICENSES, settings: DEFAULT_SETTINGS };
+      return { source: "db", beats, licenses: DEMO_LICENSES, settings: DEFAULT_SETTINGS };
     }
   } catch (e) {
     console.error("catalog load failed", e);

@@ -392,23 +392,39 @@ Observação importante
 
 O público internacional pode comprar sem criar conta na Mussy, mas a administração precisa de acesso privado. Para receber beats novos e manter arquivos protegidos, o projeto precisa de armazenamento e lógica server-side. O prompt pede Firebase, não Supabase. Vender em USD significa cobrar o cliente em dólares; não garante que o provedor deposite dólares na conta bancária do vendedor. Isso depende do país e das opções de liquidação/saque da conta comercial. O pagamento real também depende de abrir/configurar uma conta de provedor elegível e adicionar suas credenciais no ambiente seguro do projeto.
 
-This project was built with [Lovable](https://lovable.dev).
+## Stack
 
-## Build with Lovable
+- **Framework**: TanStack Start (React 19) + Vite, deployed to Vercel via Nitro.
+- **Database**: Turso (libSQL) accessed through Drizzle ORM, server-side only.
+- **Auth**: single-owner admin login (password + signed session cookie).
+- **Payments/delivery**: 100% handled by Payhip; this store hosts no files or payment data.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/e7a0ebbd-bcd7-419e-81f5-b174304c7ce6).
+## Deploy on Vercel
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+1. Import this repository on Vercel. The framework preset should read **TanStack Start** (also pinned in `vercel.json`).
+2. Add the environment variables below (Production + Preview).
+3. Deploy.
+
+### Environment variables
+
+| Variable              | Required | Description                                              |
+| --------------------- | -------- | -------------------------------------------------------- |
+| `TURSO_DATABASE_URL`  | yes      | Turso database URL (`libsql://...`).                     |
+| `TURSO_AUTH_TOKEN`    | yes      | Turso auth token.                                        |
+| `ADMIN_EMAIL`         | yes      | Owner email allowed to sign in to `/admin`.              |
+| `ADMIN_PASSWORD`      | yes      | Admin password.                                          |
+| `SESSION_SECRET`      | yes      | Random string used to sign the admin session cookie.     |
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need Node.js and npm.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
 npm i
 npm run dev
 ```
+
+Copy `.env.example` to `.env` (or export the variables in your shell) before
+running the admin locally. The database schema is created automatically on
+first connection; to apply it manually run the SQL in `drizzle/migrations/`.
+
