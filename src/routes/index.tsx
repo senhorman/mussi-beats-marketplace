@@ -247,6 +247,15 @@ function IndexPage() {
             I&rsquo;ve been making music since I was 12 years old, and at 20 I&rsquo;m now pursuing
             it as a career.
           </p>
+
+          <a
+            href="https://www.instagram.com/mussy.wav/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block text-sm font-semibold text-primary underline underline-offset-4 hover:opacity-80 transition-opacity"
+          >
+            @mussy.wav
+          </a>
         </div>
       </section>
 
