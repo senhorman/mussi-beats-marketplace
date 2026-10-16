@@ -122,7 +122,7 @@ function IndexPage() {
           <img
             src="/eu.png"
             alt=""
-            className="h-full w-full object-cover object-[50%_35%] opacity-30"
+            className="h-full w-full object-cover object-[50%_35%] opacity-20"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent" />
         </div>
