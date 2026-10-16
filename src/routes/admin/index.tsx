@@ -198,7 +198,7 @@ function AdminDashboardPage() {
       releasedAt: new Date().toISOString(),
       coverHue: 125,
       popularity: 50,
-      ...(editingBeat as Beat),
+      ...(editingBeat as object),
       id: editingBeat.id ?? `beat_${Date.now()}`,
       slug: editingBeat.slug.toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-"),
       title: editingBeat.title.trim(),
