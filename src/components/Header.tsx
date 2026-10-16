@@ -71,7 +71,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden flex items-center justify-center w-10 h-10 rounded-full border border-border/80 bg-surface/60 text-muted-foreground hover:text-foreground"
+            className="md:hidden flex items-center justify-center w-10 h-10 text-white hover:opacity-75 transition-opacity"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
