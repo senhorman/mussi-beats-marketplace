@@ -1,5 +1,5 @@
 ﻿import { Link } from "@tanstack/react-router";
-import { Disc3, Lock, ShieldCheck } from "lucide-react";
+import { Disc3, ShieldCheck } from "lucide-react";
 import { useI18n } from "../lib/i18n";
 import { PRODUCER_NAME } from "../lib/config";
 
@@ -75,16 +75,6 @@ export function Footer() {
               <li>
                 <Link to="/contato" className="hover:text-foreground transition-colors">
                   {t("legal.contact")}
-                </Link>
-              </li>
-              <li className="pt-2">
-                <Link
-                  to="/admin/login"
-                  className="inline-flex items-center gap-1 text-[11px] text-muted-foreground/60 hover:text-primary transition-colors"
-                  title="Owner Dashboard"
-                >
-                  <Lock className="w-3 h-3" />
-                  <span>{lang === "pt" ? "Painel do Produtor" : "Producer Admin"}</span>
                 </Link>
               </li>
             </ul>
