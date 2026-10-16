@@ -52,7 +52,7 @@ export function Header() {
           to="/"
           className="justify-self-center group text-foreground hover:opacity-90 transition-opacity"
         >
-          <span className="font-brand font-black text-xl sm:text-2xl tracking-tight text-foreground leading-none">
+          <span className="font-brand font-black text-2xl sm:text-3xl tracking-tight text-foreground leading-none">
             MUSSY
           </span>
         </Link>
