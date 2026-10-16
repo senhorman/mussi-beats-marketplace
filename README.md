@@ -70,30 +70,39 @@ A interface precisa funcionar com teclado, foco visível, rótulos acessíveis e
 Implemente estas páginas e rotas:
 
 1.
+
 Início / catálogo (/) — página pública principal com destaque da marca, busca, filtros, lista de beats, player persistente e acesso ao carrinho.
 
 2.
+
 Detalhe do beat (/beat/:slug) — página compartilhável com informações do beat, player, tags e opções de licença.
 
 3.
+
 Carrinho (/carrinho) — resumo dos itens e licenças escolhidas, alteração de quantidade/remoção, subtotal e continuação para checkout.
 
 4.
+
 Checkout (/checkout) — formulário de compra sem conta, seleção/revisão de licença, dados mínimos do comprador, pagamento e confirmação.
 
 5.
+
 Confirmação (/pedido/:id) — resumo e downloads autorizados somente após confirmação de pagamento.
 
 6.
+
 Licenças (/licencas) — explicação legível de cada tipo de licença e link para os termos completos.
 
 7.
+
 Sobre (/sobre) — seção curta sobre o produtor, com conteúdo editável no admin.
 
 8.
+
 Admin (/admin/login, /admin) — login privado e painel administrativo, sem link de cadastro público.
 
 9.
+
 Páginas simples de Termos de Uso, Privacidade e Contato, com textos editáveis e avisos para revisão pelo proprietário antes de publicar.
 
 5. Cabeçalho e experiência do catálogo
@@ -286,30 +295,39 @@ Não sacrifique a legibilidade para encaixar elementos. Mantenha ações princip
 Considere o MVP pronto quando:
 
 1.
+
 Uma pessoa consegue pesquisar beats por título e filtrar por tags e BPM.
 
 2.
+
 A pessoa consegue tocar uma prévia, pausar e mudar de beat sem que dois áudios toquem ao mesmo tempo.
 
 3.
+
 A pessoa consegue abrir o detalhe, entender as licenças e compartilhar o link.
 
 4.
+
 A pessoa consegue adicionar licença(s) ao carrinho e chegar ao checkout sem criar conta.
 
 5.
+
 Os masters e stems não ficam públicos; o download só pode ser liberado após confirmação de pagamento pelo backend.
 
 6.
+
 O administrador consegue entrar de forma privada, subir um beat com prévia e arquivos de venda, editar metadados e publicar/despublicar.
 
 7.
+
 O site funciona e é legível em celular, tablet e desktop.
 
 8.
+
 Não existe dependência de Supabase, cadastro de comprador, botão falso de compra ou promessa de pagamento real sem gateway configurado.
 
 9.
+
 O projeto mostra mensagens úteis para catálogo vazio, erro de áudio, upload, pagamento pendente e compra confirmada.
 
 15. Ordem de implementação
@@ -317,24 +335,26 @@ O projeto mostra mensagens úteis para catálogo vazio, erro de áudio, upload, 
 Implemente por etapas, mas mantenha a navegação e a estrutura integradas:
 
 1.
+
 Construa a identidade visual e o catálogo responsivo com dados de demonstração claramente identificados.
 
 2.
+
 Implemente player global, busca, filtros, página de detalhe, licenças, compartilhamento e carrinho.
 
 3.
+
 Crie Firebase e o painel de administração, com upload separado de prévias e masters e regras seguras.
 
 4.
+
 Implemente checkout e integração server-side com o gateway em modo de teste, deixando explícito o que exige credenciais.
 
 5.
+
 Teste os fluxos de visitante, admin, dispositivos móveis, estados de erro e proteção dos downloads.
 
 Ao final, apresente um resumo do que está implementado, as integrações ainda pendentes, as variáveis de ambiente necessárias e uma lista curta de passos para publicar. Não pare em um mockup estático: construa as páginas e interações reais possíveis no projeto. Se uma operação externa não puder ser concluída sem credenciais, deixe a conexão preparada e indique precisamente o que falta, sem fingir que está ativa.
-
-
-
 
 Campos para personalizar antes de publicar
 

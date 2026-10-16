@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { Beat } from "./types";
 import { parseYoutubeId } from "./youtube";
 
@@ -297,7 +305,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   return (
     <PlayerCtx.Provider
-      value={{ current, playing, loading, error, time, duration, volume, toggle, seek, setVolume, retry, isPlaying }}
+      value={{
+        current,
+        playing,
+        loading,
+        error,
+        time,
+        duration,
+        volume,
+        toggle,
+        seek,
+        setVolume,
+        retry,
+        isPlaying,
+      }}
     >
       {children}
       {/* Hidden YouTube host: the video is masked behind the cover art in the UI. */}

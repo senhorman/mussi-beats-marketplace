@@ -1,7 +1,7 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { Disc3, Sparkles, AlertCircle, ArrowDown, Music2, RefreshCw } from "lucide-react";
-import { useCatalog } from "../lib/catalog";
+import { useCatalog, startingPrice } from "../lib/catalog";
 import { useI18n } from "../lib/i18n";
 import { BeatRow } from "../components/BeatRow";
 import { FilterBar, type FilterState } from "../components/FilterBar";
@@ -35,11 +35,17 @@ function IndexPage() {
   const isDemo = catalog?.source === "demo";
 
   // Derive filter options
-  const genres = useMemo(() => Array.from(new Set(beats.map((b) => b.genre))).filter(Boolean), [beats]);
-  const vibes = useMemo(() => Array.from(new Set(beats.map((b) => b.vibe))).filter(Boolean), [beats]);
+  const genres = useMemo(
+    () => Array.from(new Set(beats.map((b) => b.genre))).filter(Boolean),
+    [beats],
+  );
+  const vibes = useMemo(
+    () => Array.from(new Set(beats.map((b) => b.vibe))).filter(Boolean),
+    [beats],
+  );
   const keys = useMemo(
     () => Array.from(new Set(beats.map((b) => b.musicalKey).filter(Boolean) as string[])),
-    [beats]
+    [beats],
   );
   const tags = useMemo(() => {
     const set = new Set<string>();
@@ -74,6 +80,11 @@ function IndexPage() {
         if (filters.bpmMin > 0 && beat.bpm < filters.bpmMin) return false;
         if (filters.bpmMax < 200 && beat.bpm > filters.bpmMax) return false;
 
+        if (filters.maxPrice < 50000) {
+          const price = startingPrice(beat, licenses);
+          if (price !== null && price > filters.maxPrice) return false;
+        }
+
         return true;
       })
       .sort((a, b) => {
@@ -85,14 +96,17 @@ function IndexPage() {
           case "bpmDesc":
             return b.bpm - a.bpm;
           case "priceAsc":
-          case "priceDesc":
-            return filters.sort === "priceAsc" ? a.durationSec - b.durationSec : b.durationSec - a.durationSec;
+          case "priceDesc": {
+            const pa = startingPrice(a, licenses) ?? Infinity;
+            const pb = startingPrice(b, licenses) ?? Infinity;
+            return filters.sort === "priceAsc" ? pa - pb : pb - pa;
+          }
           case "newest":
           default:
             return new Date(b.releasedAt).getTime() - new Date(a.releasedAt).getTime();
         }
       });
-  }, [beats, filters]);
+  }, [beats, filters, licenses]);
 
   const scrollToCatalog = () => {
     const el = document.getElementById("catalog-section");
@@ -130,7 +144,10 @@ function IndexPage() {
         </div>
       </section>
 
-      <section id="catalog-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 scroll-mt-20">
+      <section
+        id="catalog-section"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 scroll-mt-20"
+      >
         {isDemo && (
           <div className="p-4 rounded-xl bg-surface/80 border border-warning/30 flex items-start sm:items-center justify-between gap-4 text-xs text-muted-foreground">
             <div className="flex items-center gap-2.5">
@@ -165,9 +182,7 @@ function IndexPage() {
 
         <div className="pt-4 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-display font-bold text-xl text-foreground">
-              {t("catalog.all")}
-            </h2>
+            <h2 className="font-display font-bold text-xl text-foreground">{t("catalog.all")}</h2>
           </div>
 
           <FilterBar

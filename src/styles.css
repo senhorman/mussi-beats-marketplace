@@ -62,28 +62,64 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html { color-scheme: dark; }
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    color-scheme: dark;
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
-  :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
-  .btn, .btn-primary, .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 h-11 text-sm font-semibold transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none; }
-  .btn-primary { @apply bg-primary text-primary-foreground hover:bg-primary/85; }
-  .btn-ghost { @apply border border-input bg-transparent text-foreground hover:bg-accent; }
-  .btn-sm { @apply h-9 px-3 text-xs; }
-  .icon-btn { @apply inline-flex size-10 items-center justify-center rounded-full border border-input text-foreground transition-colors hover:bg-accent; }
-  .input { @apply h-11 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring; }
-  .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground; }
-  .chip { @apply inline-flex h-8 items-center rounded-full border border-input px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground; }
-  .chip-on { @apply border-primary bg-primary/12 text-primary; }
-  .panel { @apply rounded-lg border bg-card; }
-  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.2em] text-primary; }
+  .btn,
+  .btn-primary,
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 h-11 text-sm font-semibold transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/85;
+  }
+  .btn-ghost {
+    @apply border border-input bg-transparent text-foreground hover:bg-accent;
+  }
+  .btn-sm {
+    @apply h-9 px-3 text-xs;
+  }
+  .icon-btn {
+    @apply inline-flex size-10 items-center justify-center rounded-full border border-input text-foreground transition-colors hover:bg-accent;
+  }
+  .input {
+    @apply h-11 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground;
+  }
+  .chip {
+    @apply inline-flex h-8 items-center rounded-full border border-input px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground;
+  }
+  .chip-on {
+    @apply border-primary bg-primary/12 text-primary;
+  }
+  .panel {
+    @apply rounded-lg border bg-card;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.2em] text-primary;
+  }
 }

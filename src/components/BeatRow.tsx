@@ -70,7 +70,11 @@ export function BeatRow({ beat, licenses, onOpenLicenses }: BeatRowProps) {
                 ? "bg-primary text-primary-foreground opacity-100"
                 : "bg-black/50 text-white opacity-0 group-hover/cover:opacity-100 hover:scale-105 active:scale-95"
             }`}
-            aria-label={isCurrentPlaying ? t("beat.pause", { title: beat.title }) : t("beat.play", { title: beat.title })}
+            aria-label={
+              isCurrentPlaying
+                ? t("beat.pause", { title: beat.title })
+                : t("beat.play", { title: beat.title })
+            }
           >
             {isCurrentPlaying ? (
               <Pause className="w-5 h-5 fill-current" />

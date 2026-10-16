@@ -39,9 +39,15 @@ export const Route = createFileRoute("/admin/")({
   head: () => ({
     meta: [
       { title: "Admin — Mussy" },
-      { name: "description", content: "Manage beats, prices and Payhip links for the Mussy store." },
+      {
+        name: "description",
+        content: "Manage beats, prices and Payhip links for the Mussy store.",
+      },
       { property: "og:title", content: "Admin — Mussy" },
-      { property: "og:description", content: "Manage beats, prices and Payhip links for the Mussy store." },
+      {
+        property: "og:description",
+        content: "Manage beats, prices and Payhip links for the Mussy store.",
+      },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -53,10 +59,9 @@ function AdminDashboardPage() {
   const { t, tl, lang } = useI18n();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState<"summary" | "beats" | "licenses" | "orders" | "setup">("beats");
+  const [activeTab, setActiveTab] = useState<"summary" | "beats" | "licenses" | "setup">("beats");
   const [beatsList, setBeatsList] = useState<Beat[]>([]);
   const [licensesList, setLicensesList] = useState<License[]>([]);
-  const [ordersList] = useState<any[]>([]);
   const [editingBeat, setEditingBeat] = useState<Partial<Beat> | null>(null);
   const [tagsText, setTagsText] = useState("");
   const [priceText, setPriceText] = useState("");
@@ -67,8 +72,8 @@ function AdminDashboardPage() {
   const reload = async () => {
     try {
       setBeatsList(await fetchAllBeatsAdmin());
-    } catch (e: any) {
-      toast.error(e?.message ?? "Erro ao carregar beats");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Erro ao carregar beats");
     }
     queryClient.invalidateQueries({ queryKey: ["catalog"] });
   };
@@ -78,8 +83,8 @@ function AdminDashboardPage() {
       await saveBeat(beat);
       toast.success(msg);
       await reload();
-    } catch (e: any) {
-      toast.error(e?.message ?? "Erro ao salvar");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Erro ao salvar");
     }
   };
 
@@ -102,7 +107,9 @@ function AdminDashboardPage() {
   };
 
   const setDownloadLink = (kind: FileKind, value: string) => {
-    setEditingBeat((prev) => (prev ? { ...prev, downloads: { ...(prev.downloads ?? {}), [kind]: value } } : prev));
+    setEditingBeat((prev) =>
+      prev ? { ...prev, downloads: { ...(prev.downloads ?? {}), [kind]: value } } : prev,
+    );
   };
 
   useEffect(() => {
@@ -129,9 +136,6 @@ function AdminDashboardPage() {
 
   const publishedCount = beatsList.filter((b) => b.status === "published").length;
   const draftsCount = beatsList.filter((b) => b.status === "draft").length;
-  const totalPaidRevenue = ordersList
-    .filter((o) => o.status === "paid")
-    .reduce((sum, o) => sum + (o.totalCents || 0), 0);
 
   const handleTogglePublish = (beatId: string) => {
     const b = beatsList.find((x) => x.id === beatId);
@@ -143,7 +147,10 @@ function AdminDashboardPage() {
   const handleToggleFeatured = (beatId: string) => {
     const b = beatsList.find((x) => x.id === beatId);
     if (!b) return;
-    persist({ ...b, featured: !b.featured }, b.featured ? "Destaque removido" : "Beat em destaque!");
+    persist(
+      { ...b, featured: !b.featured },
+      b.featured ? "Destaque removido" : "Beat em destaque!",
+    );
   };
 
   const handleDuplicateBeat = (beat: Beat) => {
@@ -166,8 +173,8 @@ function AdminDashboardPage() {
       await deleteBeat(beatId);
       toast.success("Beat removido.");
       await reload();
-    } catch (e: any) {
-      toast.error(e?.message ?? "Erro ao excluir");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Erro ao excluir");
     }
   };
 
@@ -200,7 +207,10 @@ function AdminDashboardPage() {
       popularity: 50,
       ...(editingBeat as object),
       id: editingBeat.id ?? `beat_${Date.now()}`,
-      slug: editingBeat.slug.toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-"),
+      slug: editingBeat.slug
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9-]+/g, "-"),
       title: editingBeat.title.trim(),
       tags,
       featured: Boolean(editingBeat.featured),
@@ -234,7 +244,9 @@ function AdminDashboardPage() {
               </span>
             </h1>
             <p className="text-xs text-muted-foreground">
-              {lang === "pt" ? "Gerenciamento completo de beats, licenças e vendas" : "Complete management of beats, licenses and sales"}
+              {lang === "pt"
+                ? "Gerenciamento completo de beats, licenças e vendas"
+                : "Complete management of beats, licenses and sales"}
             </p>
           </div>
         </div>
@@ -295,17 +307,6 @@ function AdminDashboardPage() {
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab("orders")}
-          className={`px-4 py-2 rounded-xl transition-all ${
-            activeTab === "orders"
-              ? "bg-primary text-primary-foreground shadow"
-              : "text-muted-foreground hover:text-foreground bg-surface/40 hover:bg-surface"
-          }`}
-        >
-          {lang === "pt" ? `Pedidos (${ordersList.length})` : `Orders (${ordersList.length})`}
-        </button>
-        <button
-          type="button"
           onClick={() => setActiveTab("setup")}
           className={`px-4 py-2 rounded-xl transition-all ${
             activeTab === "setup"
@@ -313,7 +314,7 @@ function AdminDashboardPage() {
               : "text-muted-foreground hover:text-foreground bg-surface/40 hover:bg-surface"
           }`}
         >
-          {lang === "pt" ? "Configurações & Firebase" : "Setup & Firebase"}
+          {lang === "pt" ? "Vendas & Configurações" : "Sales & Setup"}
         </button>
       </div>
 
@@ -335,15 +336,17 @@ function AdminDashboardPage() {
             </div>
             <div className="p-5 rounded-2xl bg-surface/50 border border-border/80 space-y-1">
               <span className="text-xs text-muted-foreground font-mono uppercase">
-                {lang === "pt" ? "Pedidos Confirmados" : "Paid Orders"}
+                {lang === "pt" ? "Total de Beats" : "Total Beats"}
               </span>
-              <p className="font-display font-black text-3xl text-foreground">{ordersList.length}</p>
+              <p className="font-display font-black text-3xl text-foreground">{beatsList.length}</p>
             </div>
             <div className="p-5 rounded-2xl bg-surface/50 border border-border/80 space-y-1">
               <span className="text-xs text-muted-foreground font-mono uppercase">
-                {lang === "pt" ? "Faturamento Total (USD)" : "Total Revenue (USD)"}
+                {lang === "pt" ? "Em Destaque" : "Featured"}
               </span>
-              <p className="font-display font-black text-3xl text-primary">{formatUSD(totalPaidRevenue)}</p>
+              <p className="font-display font-black text-3xl text-primary">
+                {beatsList.filter((b) => b.featured).length}
+              </p>
             </div>
           </div>
         </div>
@@ -445,7 +448,11 @@ function AdminDashboardPage() {
                     className="p-2 rounded-lg bg-surface hover:bg-muted border border-border text-muted-foreground hover:text-foreground transition-colors"
                     title={beat.status === "published" ? "Despublicar" : "Publicar"}
                   >
-                    {beat.status === "published" ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {beat.status === "published" ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
                   </button>
                   <button
                     type="button"
@@ -484,7 +491,13 @@ function AdminDashboardPage() {
           <div className="w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-5 border-b border-border flex items-center justify-between">
               <h3 className="font-display font-bold text-lg text-foreground">
-                {editingBeat.id ? (lang === "pt" ? "Editar Beat" : "Edit Beat") : (lang === "pt" ? "Novo Beat" : "New Beat")}
+                {editingBeat.id
+                  ? lang === "pt"
+                    ? "Editar Beat"
+                    : "Edit Beat"
+                  : lang === "pt"
+                    ? "Novo Beat"
+                    : "New Beat"}
               </h3>
               <button
                 type="button"
@@ -508,7 +521,7 @@ function AdminDashboardPage() {
                       setEditingBeat((prev) => ({
                         ...prev,
                         title: val,
-                        slug: prev?.id ? (prev.slug || "") : val.toLowerCase().replace(/\s+/g, "-"),
+                        slug: prev?.id ? prev.slug || "" : val.toLowerCase().replace(/\s+/g, "-"),
                       }));
                     }}
                     className="w-full px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none"
@@ -541,7 +554,9 @@ function AdminDashboardPage() {
                   <input
                     type="number"
                     value={editingBeat.bpm || 140}
-                    onChange={(e) => setEditingBeat({ ...editingBeat, bpm: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setEditingBeat({ ...editingBeat, bpm: Number(e.target.value) })
+                    }
                     className="w-full px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none"
                   />
                 </div>
@@ -560,7 +575,9 @@ function AdminDashboardPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="font-semibold text-foreground">Tags (separadas por vírgula)</label>
+                  <label className="font-semibold text-foreground">
+                    Tags (separadas por vírgula)
+                  </label>
                   <input
                     type="text"
                     value={tagsText}
@@ -596,7 +613,12 @@ function AdminDashboardPage() {
                     <label className="inline-flex px-3 py-2 rounded-lg bg-primary text-primary-foreground font-bold cursor-pointer items-center gap-1.5">
                       <Upload className="w-3.5 h-3.5" />
                       Enviar foto
-                      <input type="file" accept="image/*" className="hidden" onChange={handleCoverFile} />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleCoverFile}
+                      />
                     </label>
                     {editingBeat.coverUrl && (
                       <button
@@ -617,7 +639,9 @@ function AdminDashboardPage() {
               <div className="p-4 rounded-xl bg-surface/50 border border-border/80 space-y-3">
                 <span className="font-semibold text-foreground flex items-center gap-1.5">
                   <Video className="w-4 h-4 text-primary" />
-                  {lang === "pt" ? "Link do YouTube (prévia / áudio mascarado)" : "YouTube link (masked audio preview)"}
+                  {lang === "pt"
+                    ? "Link do YouTube (prévia / áudio mascarado)"
+                    : "YouTube link (masked audio preview)"}
                 </span>
                 <input
                   type="text"
@@ -646,7 +670,9 @@ function AdminDashboardPage() {
                 </span>
                 {(["mp3", "wav", "stems"] as FileKind[]).map((kind) => (
                   <div key={kind} className="space-y-1">
-                    <label className="text-[11px] uppercase font-mono text-muted-foreground">{kind}</label>
+                    <label className="text-[11px] uppercase font-mono text-muted-foreground">
+                      {kind}
+                    </label>
                     <input
                       type="url"
                       value={editingBeat.downloads?.[kind] ?? ""}
@@ -664,7 +690,8 @@ function AdminDashboardPage() {
                   <span>Separação Segura de Arquivos</span>
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Prévia pública para audição e masters privados (MP3, WAV, Stems ZIP) liberados após compra.
+                  Prévia pública para audição e masters privados (MP3, WAV, Stems ZIP) liberados
+                  após compra.
                 </p>
               </div>
 
@@ -752,59 +779,43 @@ function AdminDashboardPage() {
         </div>
       )}
 
-      {/* Orders Tab */}
-      {activeTab === "orders" && (
-        <div className="space-y-4">
-          <h2 className="font-display font-bold text-xl text-foreground">
-            {lang === "pt" ? "Histórico de Pedidos" : "Order History"}
-          </h2>
-          <div className="space-y-3">
-            {ordersList.map((ord) => (
-              <div
-                key={ord.id}
-                className="p-5 rounded-2xl bg-surface/40 border border-border/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-foreground">#{ord.id}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-primary/20 text-primary font-mono uppercase text-[10px] font-bold">
-                      {ord.status}
-                    </span>
-                  </div>
-                  <p className="text-muted-foreground">
-                    {ord.buyerName} ({ord.buyerEmail}) • {new Date(ord.createdAt).toLocaleDateString()}
-                  </p>
-                  <div className="text-foreground/90 font-medium">
-                    {ord.items?.map((it: any) => `${it.beatTitle} (${it.licenseName})`).join(", ")}
-                  </div>
-                </div>
-
-                <div className="text-right shrink-0">
-                  <span className="font-display font-black text-xl text-primary">
-                    {formatUSD(ord.totalCents)}
-                  </span>
-                  <span className="block text-[10px] text-muted-foreground font-mono uppercase">
-                    USD
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Setup Tab */}
       {activeTab === "setup" && (
         <div className="space-y-6">
           <div className="p-6 rounded-3xl bg-surface/40 border border-border/80 space-y-4">
             <h2 className="font-display font-bold text-xl text-foreground flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-primary" />
-              <span>Guia de Configuração do Firebase e Produção</span>
+              <span>{lang === "pt" ? "Como vender seus beats" : "How to sell your beats"}</span>
             </h2>
 
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Os beats ficam salvos no banco de dados da loja e aparecem para todos os visitantes assim que publicados.
-              Para vender, cole o link do produto Payhip em cada beat — o Payhip cuida do pagamento e da entrega dos arquivos.
+              {lang === "pt"
+                ? "Os beats ficam salvos no banco de dados da loja e aparecem para todos os visitantes assim que marcados como publicados. A venda e a entrega dos arquivos são feitas pelo Payhip."
+                : "Beats are saved in the store database and appear to every visitor as soon as they are marked as published. Payment and file delivery are handled by Payhip."}
+            </p>
+
+            <ol className="text-xs text-muted-foreground leading-relaxed list-decimal pl-5 space-y-1.5">
+              <li>
+                {lang === "pt"
+                  ? "No Payhip, crie um produto para o beat e copie o link (https://payhip.com/b/XXXX)."
+                  : "In Payhip, create a product for the beat and copy its link (https://payhip.com/b/XXXX)."}
+              </li>
+              <li>
+                {lang === "pt"
+                  ? 'Aqui em Beats, edite o beat e cole o link no campo "Link do Payhip (compra)".'
+                  : 'Here in Beats, edit the beat and paste the link into the "Payhip link (purchase)" field.'}
+              </li>
+              <li>
+                {lang === "pt"
+                  ? 'Defina o preço exibido e marque o beat como Publicado. O botão "Comprar via Payhip" aparece na loja.'
+                  : 'Set the displayed price and mark the beat as Published. The "Buy on Payhip" button appears in the store.'}
+              </li>
+            </ol>
+
+            <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
+              {lang === "pt"
+                ? "A prévia de áudio pode usar um link do YouTube. Os links de download continuam privados e servem apenas como referência interna."
+                : "The audio preview can use a YouTube link. Download links stay private and are kept as an internal reference only."}
             </p>
           </div>
         </div>

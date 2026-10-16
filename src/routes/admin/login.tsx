@@ -28,6 +28,33 @@ function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const resendConfirmation = async () => {
+    if (!email.trim()) {
+      toast.error(pt ? "Informe seu e-mail primeiro." : "Enter your email first.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: { emailRedirectTo: `${window.location.origin}/admin` },
+      });
+      if (error) throw error;
+      toast.success(
+        pt
+          ? "E-mail de confirmação reenviado. Verifique sua caixa de entrada."
+          : "Confirmation email resent. Check your inbox.",
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : pt ? "Não foi possível reenviar." : "Couldn't resend.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -54,13 +81,21 @@ function AdminLoginPage() {
       }
       if (!(await isCurrentUserAdmin())) {
         await supabase.auth.signOut();
-        toast.error(pt ? "Esta conta não tem acesso de administrador." : "This account has no admin access.");
+        toast.error(
+          pt ? "Esta conta não tem acesso de administrador." : "This account has no admin access.",
+        );
         return;
       }
       toast.success(pt ? "Bem-vindo ao painel!" : "Welcome back!");
       navigate({ to: "/admin" });
-    } catch (err: any) {
-      toast.error(err?.message || (pt ? "Falha na autenticação." : "Authentication failed."));
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : pt
+            ? "Falha na autenticação."
+            : "Authentication failed.",
+      );
     } finally {
       setLoading(false);
     }
@@ -72,7 +107,10 @@ function AdminLoginPage() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md p-6 sm:p-8 rounded-3xl bg-surface/50 border border-border/80 space-y-6 shadow-2xl">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+        >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>{pt ? "Voltar à loja" : "Back to store"}</span>
         </Link>
@@ -81,7 +119,13 @@ function AdminLoginPage() {
             <Lock className="w-6 h-6" />
           </div>
           <h1 className="font-display font-black text-2xl text-foreground">
-            {mode === "signup" ? (pt ? "Primeiro acesso" : "First access") : pt ? "Painel do Produtor" : "Producer Admin"}
+            {mode === "signup"
+              ? pt
+                ? "Primeiro acesso"
+                : "First access"
+              : pt
+                ? "Painel do Produtor"
+                : "Producer Admin"}
           </h1>
           <p className="text-xs text-muted-foreground">
             {mode === "signup"
@@ -96,10 +140,18 @@ function AdminLoginPage() {
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground">E-mail</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={inputCls}
+            />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">{pt ? "Senha" : "Password"}</label>
+            <label className="text-xs font-semibold text-foreground">
+              {pt ? "Senha" : "Password"}
+            </label>
             <input
               type="password"
               required
@@ -114,8 +166,20 @@ function AdminLoginPage() {
             disabled={loading}
             className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-display font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-60"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
-            <span>{mode === "signup" ? (pt ? "Criar senha" : "Create password") : pt ? "Entrar" : "Sign in"}</span>
+            {loading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <KeyRound className="w-4 h-4" />
+            )}
+            <span>
+              {mode === "signup"
+                ? pt
+                  ? "Criar senha"
+                  : "Create password"
+                : pt
+                  ? "Entrar"
+                  : "Sign in"}
+            </span>
           </button>
         </form>
         <button
@@ -130,6 +194,16 @@ function AdminLoginPage() {
             : pt
               ? "Já tenho senha — entrar"
               : "I already have a password — sign in"}
+        </button>
+        <button
+          type="button"
+          onClick={resendConfirmation}
+          disabled={loading}
+          className="w-full text-[11px] text-muted-foreground/80 hover:text-primary underline disabled:opacity-50"
+        >
+          {pt
+            ? "Não recebeu o e-mail de confirmação? Reenviar"
+            : "Didn't get the confirmation email? Resend"}
         </button>
       </div>
     </div>

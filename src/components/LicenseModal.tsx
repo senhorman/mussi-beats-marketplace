@@ -1,12 +1,10 @@
-﻿import { Link, useNavigate } from "@tanstack/react-router";
-import { ShoppingBag, ShieldCheck, FileAudio, FileArchive, Zap, X } from "lucide-react";
+﻿import { Link } from "@tanstack/react-router";
+import { ShieldCheck, FileAudio, FileArchive, Zap, X, ExternalLink } from "lucide-react";
 import type { Beat, License } from "../lib/types";
-import { useCart } from "../lib/cart";
 import { useI18n } from "../lib/i18n";
 import { formatUSD } from "../lib/money";
 import { priceFor, licensesFor } from "../lib/catalog";
 import { CoverArt } from "./CoverArt";
-import { toast } from "sonner";
 
 interface LicenseModalProps {
   beat: Beat | null;
@@ -16,30 +14,11 @@ interface LicenseModalProps {
 }
 
 export function LicenseModal({ beat, licenses, open, onClose }: LicenseModalProps) {
-  const { add, has } = useCart();
   const { t, tl, lang } = useI18n();
-  const navigate = useNavigate();
 
   if (!open || !beat) return null;
 
   const available = licensesFor(beat, licenses);
-
-  const handleAddToCart = (lic: License) => {
-    const success = add({ beatId: beat.id, licenseId: lic.id });
-    if (success) {
-      toast.success(t("beat.added"), {
-        description: `${beat.title} • ${tl(lic.name)}`,
-      });
-    } else {
-      toast.info(t("beat.already"));
-    }
-  };
-
-  const handleBuyNow = (lic: License) => {
-    add({ beatId: beat.id, licenseId: lic.id });
-    onClose();
-    navigate({ to: "/checkout" });
-  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
@@ -53,7 +32,10 @@ export function LicenseModal({ beat, licenses, open, onClose }: LicenseModalProp
           <div className="flex items-center gap-3 min-w-0">
             <CoverArt title={beat.title} hue={beat.coverHue} coverUrl={beat.coverUrl} size="sm" />
             <div className="min-w-0">
-              <h2 id="license-modal-title" className="font-display font-bold text-lg text-foreground truncate">
+              <h2
+                id="license-modal-title"
+                className="font-display font-bold text-lg text-foreground truncate"
+              >
                 {beat.title}
               </h2>
               <p className="text-xs text-muted-foreground flex items-center gap-2">
@@ -84,7 +66,7 @@ export function LicenseModal({ beat, licenses, open, onClose }: LicenseModalProp
             </p>
           </div>
 
-          {beat.payhipUrl && (
+          {beat.payhipUrl ? (
             <a
               href={beat.payhipUrl}
               target="_blank"
@@ -96,12 +78,16 @@ export function LicenseModal({ beat, licenses, open, onClose }: LicenseModalProp
                   {lang === "pt" ? "Comprar via Payhip" : "Buy on Payhip"}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {lang === "pt" ? "Pagamento e download seguros pelo Payhip" : "Secure payment and download on Payhip"}
+                  {lang === "pt"
+                    ? "Pagamento e download seguros pelo Payhip"
+                    : "Secure payment and download on Payhip"}
                 </span>
               </div>
               <span className="flex items-center gap-2">
                 {beat.priceCents ? (
-                  <span className="font-display font-black text-xl text-primary">{formatUSD(beat.priceCents)}</span>
+                  <span className="font-display font-black text-xl text-primary">
+                    {formatUSD(beat.priceCents)}
+                  </span>
                 ) : null}
                 <span className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-primary-foreground flex items-center gap-1">
                   <Zap className="w-3 h-3 fill-current" />
@@ -109,22 +95,23 @@ export function LicenseModal({ beat, licenses, open, onClose }: LicenseModalProp
                 </span>
               </span>
             </a>
+          ) : (
+            <div className="p-4 rounded-xl border border-warning/30 bg-warning/5 text-xs text-muted-foreground flex items-start gap-2.5">
+              <ExternalLink className="w-4 h-4 text-warning shrink-0 mt-0.5" />
+              <p className="leading-relaxed">
+                {lang === "pt"
+                  ? "A compra deste beat ainda não foi ativada. O produtor precisa adicionar o link do Payhip nos detalhes do beat."
+                  : "Purchase for this beat isn't enabled yet. The producer needs to add the Payhip link in the beat details."}
+              </p>
+            </div>
           )}
 
           <div className="space-y-3">
             {available.map((lic) => {
               const price = priceFor(beat, lic);
-              const inCart = has({ beatId: beat.id, licenseId: lic.id });
 
               return (
-                <div
-                  key={lic.id}
-                  className={`p-4 rounded-xl border transition-all ${
-                    inCart
-                      ? "border-primary/50 bg-primary/5"
-                      : "border-border/80 bg-surface/40 hover:border-border hover:bg-surface/80"
-                  }`}
-                >
+                <div key={lic.id} className="p-4 rounded-xl border border-border/80 bg-surface/40">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
@@ -138,53 +125,31 @@ export function LicenseModal({ beat, licenses, open, onClose }: LicenseModalProp
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground">{tl(lic.summary)}</p>
-                      
+
                       <div className="flex items-center gap-1.5 pt-1.5 flex-wrap">
                         {lic.fileKinds.map((k) => (
                           <span
                             key={k}
                             className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded bg-black/40 text-muted-foreground border border-white/5 uppercase"
                           >
-                            {k === "stems" ? <FileArchive className="w-3 h-3 text-primary" /> : <FileAudio className="w-3 h-3 text-primary" />}
+                            {k === "stems" ? (
+                              <FileArchive className="w-3 h-3 text-primary" />
+                            ) : (
+                              <FileAudio className="w-3 h-3 text-primary" />
+                            )}
                             {k}
                           </span>
                         ))}
                       </div>
                     </div>
 
-                    <div className="flex items-center sm:flex-col sm:items-end justify-between gap-2.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/40">
-                      <div className="text-right">
-                        <span className="font-display font-black text-xl text-primary">
-                          {formatUSD(price)}
-                        </span>
-                        <span className="block text-[10px] text-muted-foreground uppercase font-mono">
-                          USD
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleAddToCart(lic)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                            inCart
-                              ? "bg-primary/20 text-primary border border-primary/40 cursor-default"
-                              : "bg-surface hover:bg-muted text-foreground border border-border"
-                          }`}
-                        >
-                          <ShoppingBag className="w-3.5 h-3.5" />
-                          {inCart ? t("beat.inCart") : t("beat.add")}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleBuyNow(lic)}
-                          className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-primary-foreground hover:scale-105 active:scale-95 transition-all shadow-md flex items-center gap-1"
-                        >
-                          <Zap className="w-3 h-3 fill-current" />
-                          {t("beat.buyNow")}
-                        </button>
-                      </div>
+                    <div className="text-right shrink-0">
+                      <span className="font-display font-black text-xl text-primary">
+                        {formatUSD(price)}
+                      </span>
+                      <span className="block text-[10px] text-muted-foreground uppercase font-mono">
+                        USD
+                      </span>
                     </div>
                   </div>
                 </div>

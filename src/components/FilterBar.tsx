@@ -38,14 +38,14 @@ export function FilterBar({
 
   const hasActiveFilters = Boolean(
     filters.search ||
-      filters.genre ||
-      filters.vibe ||
-      filters.key ||
-      filters.selectedTag ||
-      filters.bpmMin > 0 ||
-      filters.bpmMax < 200 ||
-      filters.maxPrice < 50000 ||
-      filters.sort !== "newest"
+    filters.genre ||
+    filters.vibe ||
+    filters.key ||
+    filters.selectedTag ||
+    filters.bpmMin > 0 ||
+    filters.bpmMax < 200 ||
+    filters.maxPrice < 50000 ||
+    filters.sort !== "newest",
   );
 
   const handleClear = () => {
@@ -90,7 +90,9 @@ export function FilterBar({
           <div className="relative">
             <select
               value={filters.sort}
-              onChange={(e) => onChange({ ...filters, sort: e.target.value as FilterState["sort"] })}
+              onChange={(e) =>
+                onChange({ ...filters, sort: e.target.value as FilterState["sort"] })
+              }
               className="appearance-none pl-8 pr-8 py-2.5 rounded-xl bg-surface/70 border border-border/80 text-xs font-semibold text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer"
               aria-label={t("f.sort")}
             >
@@ -115,9 +117,7 @@ export function FilterBar({
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>{t("f.filters")}</span>
-            {hasActiveFilters && (
-              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            )}
+            {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />}
           </button>
         </div>
       </div>
@@ -182,7 +182,9 @@ export function FilterBar({
             <div className="space-y-1">
               <div className="flex justify-between text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
                 <span>{t("f.bpm")}</span>
-                <span>{filters.bpmMin || 60} - {filters.bpmMax || 180}</span>
+                <span>
+                  {filters.bpmMin || 60} - {filters.bpmMax || 180}
+                </span>
               </div>
               <div className="flex items-center gap-2 pt-1">
                 <input

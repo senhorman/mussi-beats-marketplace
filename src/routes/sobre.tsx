@@ -33,9 +33,7 @@ function AboutPage() {
         <h1 className="font-display font-black text-4xl sm:text-5xl text-foreground tracking-tight">
           Mussy
         </h1>
-        <p className="text-base sm:text-lg text-primary font-medium">
-          {tl(settings?.tagline)}
-        </p>
+        <p className="text-base sm:text-lg text-primary font-medium">{tl(settings?.tagline)}</p>
       </div>
 
       {/* Main Bio Card */}
@@ -68,7 +66,9 @@ function AboutPage() {
       <div className="p-6 rounded-2xl bg-surface/30 border border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="space-y-1 text-center sm:text-left">
           <h3 className="font-display font-bold text-base text-foreground">
-            {lang === "pt" ? "Tem alguma dúvida ou projeto especial?" : "Questions or custom inquiries?"}
+            {lang === "pt"
+              ? "Tem alguma dúvida ou projeto especial?"
+              : "Questions or custom inquiries?"}
           </h3>
           <p className="text-xs text-muted-foreground">
             {lang === "pt"

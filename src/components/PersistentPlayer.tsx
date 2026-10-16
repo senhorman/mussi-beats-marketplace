@@ -1,5 +1,14 @@
 ﻿import { Link } from "@tanstack/react-router";
-import { Play, Pause, Volume2, VolumeX, AlertCircle, RefreshCw, ExternalLink, Loader2 } from "lucide-react";
+import {
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  AlertCircle,
+  RefreshCw,
+  ExternalLink,
+  Loader2,
+} from "lucide-react";
 import { usePlayer } from "../lib/player";
 import { useI18n } from "../lib/i18n";
 import { formatDuration } from "../lib/money";
@@ -64,7 +73,9 @@ export function PersistentPlayer() {
               {current.musicalKey && (
                 <>
                   <span>•</span>
-                  <span className="font-mono text-[11px] text-muted-foreground">{current.musicalKey}</span>
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    {current.musicalKey}
+                  </span>
                 </>
               )}
             </div>
@@ -80,7 +91,11 @@ export function PersistentPlayer() {
               onClick={() => toggle(current)}
               disabled={loading}
               className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-transform disabled:opacity-70 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-              aria-label={playing ? t("beat.pause", { title: current.title }) : t("beat.play", { title: current.title })}
+              aria-label={
+                playing
+                  ? t("beat.pause", { title: current.title })
+                  : t("beat.play", { title: current.title })
+              }
             >
               {loading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -138,7 +153,11 @@ export function PersistentPlayer() {
               className="text-muted-foreground hover:text-foreground transition-colors"
               title={t("player.volume")}
             >
-              {volume === 0 ? <VolumeX className="w-4 h-4 text-muted-foreground" /> : <Volume2 className="w-4 h-4 text-foreground" />}
+              {volume === 0 ? (
+                <VolumeX className="w-4 h-4 text-muted-foreground" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-foreground" />
+              )}
             </button>
             <input
               type="range"

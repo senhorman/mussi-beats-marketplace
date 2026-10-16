@@ -36,9 +36,7 @@ function ContactPage() {
         <h1 className="font-display font-black text-3xl sm:text-4xl text-foreground">
           {t("legal.contact")}
         </h1>
-        <p className="text-sm text-muted-foreground max-w-md mx-auto">
-          {t("legal.contactBody")}
-        </p>
+        <p className="text-sm text-muted-foreground max-w-md mx-auto">{t("legal.contactBody")}</p>
       </div>
 
       <div className="p-6 sm:p-8 rounded-3xl bg-surface/40 border border-border/80 space-y-6">
@@ -93,7 +91,11 @@ function ContactPage() {
                 rows={5}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder={lang === "pt" ? "Dúvida sobre licença, pedido ou produção personalizada..." : "Questions about licensing, an order, or custom beats..."}
+                placeholder={
+                  lang === "pt"
+                    ? "Dúvida sobre licença, pedido ou produção personalizada..."
+                    : "Questions about licensing, an order, or custom beats..."
+                }
                 className="w-full px-4 py-2.5 rounded-xl bg-surface border border-border/80 text-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none resize-none"
               />
             </div>

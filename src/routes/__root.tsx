@@ -14,7 +14,6 @@ import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "../lib/i18n";
-import { CartProvider } from "../lib/cart";
 import { PlayerProvider } from "../lib/player";
 import { Header } from "../components/Header";
 import { PersistentPlayer } from "../components/PersistentPlayer";
@@ -52,9 +51,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-[70vh] items-center justify-center bg-background px-4">
       <div className="max-w-md text-center space-y-4">
-        <h1 className="text-xl font-bold tracking-tight text-foreground">
-          Something went wrong
-        </h1>
+        <h1 className="text-xl font-bold tracking-tight text-foreground">Something went wrong</h1>
         <p className="text-sm text-muted-foreground">
           An unexpected error occurred. You can refresh the page or return home.
         </p>
@@ -86,9 +83,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Mussy — Original Beats & Instrumentals" },
-      { name: "description", content: "Official beat store by independent music producer Mussy. Direct licensing, instant download, no account needed." },
+      {
+        name: "description",
+        content:
+          "Official beat store by independent music producer Mussy. Direct licensing, instant download, no account needed.",
+      },
       { property: "og:title", content: "Mussy — Original Beats & Instrumentals" },
-      { property: "og:description", content: "Official beat store by independent music producer Mussy. Direct licensing, instant download, no account needed." },
+      {
+        property: "og:description",
+        content:
+          "Official beat store by independent music producer Mussy. Direct licensing, instant download, no account needed.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -126,19 +131,17 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
-        <CartProvider>
-          <PlayerProvider>
-            <div className="min-h-screen flex flex-col bg-background text-foreground">
-              <Header />
-              <main className="flex-1 pb-24">
-                <Outlet />
-              </main>
-              <Footer />
-              <PersistentPlayer />
-              <Toaster position="bottom-right" richColors theme="dark" />
-            </div>
-          </PlayerProvider>
-        </CartProvider>
+        <PlayerProvider>
+          <div className="min-h-screen flex flex-col bg-background text-foreground">
+            <Header />
+            <main className="flex-1 pb-24">
+              <Outlet />
+            </main>
+            <Footer />
+            <PersistentPlayer />
+            <Toaster position="bottom-right" richColors theme="dark" />
+          </div>
+        </PlayerProvider>
       </I18nProvider>
     </QueryClientProvider>
   );

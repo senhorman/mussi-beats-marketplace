@@ -1,5 +1,12 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
-import { ShieldCheck, FileAudio, FileArchive, AlertTriangle, ArrowRight, Check } from "lucide-react";
+import {
+  ShieldCheck,
+  FileAudio,
+  FileArchive,
+  AlertTriangle,
+  ArrowRight,
+  Check,
+} from "lucide-react";
 import { useCatalog } from "../lib/catalog";
 import { useI18n } from "../lib/i18n";
 import { formatUSD } from "../lib/money";
@@ -29,9 +36,7 @@ function LicensesPage() {
         <h1 className="font-display font-black text-4xl sm:text-5xl text-foreground tracking-tight">
           {t("lic.title")}
         </h1>
-        <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-          {t("lic.sub")}
-        </p>
+        <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">{t("lic.sub")}</p>
       </div>
 
       {/* Review disclaimer box */}
@@ -145,7 +150,9 @@ function LicensesPage() {
                 to="/"
                 className="w-full py-2.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:scale-102 active:scale-98 transition-all shadow-md flex items-center justify-center gap-2"
               >
-                <span>{lang === "pt" ? "Ver beats com esta licença" : "Browse beats for this license"}</span>
+                <span>
+                  {lang === "pt" ? "Ver beats com esta licença" : "Browse beats for this license"}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

@@ -1,11 +1,9 @@
 ﻿import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ShoppingBag, Menu, X, Disc3, Shield, Info, Volume2 } from "lucide-react";
-import { useCart } from "../lib/cart";
+import { Menu, X, Disc3, Shield, Info, Volume2 } from "lucide-react";
 import { useI18n } from "../lib/i18n";
 
 export function Header() {
-  const { items } = useCart();
   const { lang, setLang, t } = useI18n();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -55,7 +53,7 @@ export function Header() {
           </nav>
         </div>
 
-        {/* Right Actions: Lang switcher + Cart + Mobile menu toggle */}
+        {/* Right Actions: Lang switcher + Mobile menu toggle */}
         <div className="flex items-center gap-2.5">
           {/* Language Switcher */}
           <div className="flex items-center rounded-full bg-surface/80 border border-border/80 p-0.5 text-xs font-semibold">
@@ -84,20 +82,6 @@ export function Header() {
               PT
             </button>
           </div>
-
-          {/* Cart Button */}
-          <Link
-            to="/carrinho"
-            className="relative flex items-center justify-center w-10 h-10 rounded-full border border-border/80 bg-surface/60 hover:bg-surface text-foreground transition-all hover:scale-105 active:scale-95"
-            title={t("nav.cart")}
-          >
-            <ShoppingBag className="w-4 h-4 text-foreground" />
-            {items.length > 0 && (
-              <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-black shadow-md animate-in zoom-in-50">
-                {items.length}
-              </span>
-            )}
-          </Link>
 
           {/* Mobile menu trigger */}
           <button

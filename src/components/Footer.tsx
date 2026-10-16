@@ -11,7 +11,10 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-border/60">
           <div className="md:col-span-2 space-y-4">
-            <Link to="/" className="inline-flex items-center gap-2 text-foreground font-display font-black text-2xl tracking-tighter">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 text-foreground font-display font-black text-2xl tracking-tighter"
+            >
               <Disc3 className="w-5 h-5 text-primary" />
               Mussy
               <span className="w-1.5 h-1.5 rounded-full bg-primary" />
@@ -24,7 +27,9 @@ export function Footer() {
             <div className="flex items-center gap-3 text-xs text-muted-foreground pt-1">
               <span className="inline-flex items-center gap-1.5 text-foreground/80">
                 <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-                {lang === "pt" ? "Checkout Seguro • Cobrança em USD" : "Secure Checkout • Billed in USD"}
+                {lang === "pt"
+                  ? "Checkout Seguro • Cobrança em USD"
+                  : "Secure Checkout • Billed in USD"}
               </span>
             </div>
           </div>
@@ -47,11 +52,6 @@ export function Footer() {
               <li>
                 <Link to="/sobre" className="hover:text-foreground transition-colors">
                   {t("nav.about")}
-                </Link>
-              </li>
-              <li>
-                <Link to="/carrinho" className="hover:text-foreground transition-colors">
-                  {t("nav.cart")}
                 </Link>
               </li>
             </ul>
@@ -92,7 +92,9 @@ export function Footer() {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-          <p>© {new Date().getFullYear()} {PRODUCER_NAME}. {t("footer.rights")}</p>
+          <p>
+            © {new Date().getFullYear()} {PRODUCER_NAME}. {t("footer.rights")}
+          </p>
           <p className="text-muted-foreground/80">
             {lang === "pt"
               ? "Valores cobrados em USD ($). Sujeito a conversão pelo seu banco."

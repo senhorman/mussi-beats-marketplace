@@ -10,8 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as CarrinhoRouteImport } from './routes/carrinho'
-import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as LicencasRouteImport } from './routes/licencas'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
@@ -20,21 +18,10 @@ import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as BeatSlugRouteImport } from './routes/beat/$slug'
-import { Route as PedidoIdRouteImport } from './routes/pedido/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CarrinhoRoute = CarrinhoRouteImport.update({
-  id: '/carrinho',
-  path: '/carrinho',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CheckoutRoute = CheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContatoRoute = ContatoRouteImport.update({
@@ -77,16 +64,9 @@ const BeatSlugRoute = BeatSlugRouteImport.update({
   path: '/beat/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PedidoIdRoute = PedidoIdRouteImport.update({
-  id: '/pedido/$id',
-  path: '/pedido/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/carrinho': typeof CarrinhoRoute
-  '/checkout': typeof CheckoutRoute
   '/contato': typeof ContatoRoute
   '/licencas': typeof LicencasRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -94,13 +74,10 @@ export interface FileRoutesByFullPath {
   '/termos': typeof TermosRoute
   '/admin/login': typeof AdminLoginRoute
   '/beat/$slug': typeof BeatSlugRoute
-  '/pedido/$id': typeof PedidoIdRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/carrinho': typeof CarrinhoRoute
-  '/checkout': typeof CheckoutRoute
   '/contato': typeof ContatoRoute
   '/licencas': typeof LicencasRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -108,14 +85,11 @@ export interface FileRoutesByTo {
   '/termos': typeof TermosRoute
   '/admin/login': typeof AdminLoginRoute
   '/beat/$slug': typeof BeatSlugRoute
-  '/pedido/$id': typeof PedidoIdRoute
   '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/carrinho': typeof CarrinhoRoute
-  '/checkout': typeof CheckoutRoute
   '/contato': typeof ContatoRoute
   '/licencas': typeof LicencasRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -123,15 +97,12 @@ export interface FileRoutesById {
   '/termos': typeof TermosRoute
   '/admin/login': typeof AdminLoginRoute
   '/beat/$slug': typeof BeatSlugRoute
-  '/pedido/$id': typeof PedidoIdRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/carrinho'
-    | '/checkout'
     | '/contato'
     | '/licencas'
     | '/privacidade'
@@ -139,13 +110,10 @@ export interface FileRouteTypes {
     | '/termos'
     | '/admin/login'
     | '/beat/$slug'
-    | '/pedido/$id'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/carrinho'
-    | '/checkout'
     | '/contato'
     | '/licencas'
     | '/privacidade'
@@ -153,13 +121,10 @@ export interface FileRouteTypes {
     | '/termos'
     | '/admin/login'
     | '/beat/$slug'
-    | '/pedido/$id'
     | '/admin'
   id:
     | '__root__'
     | '/'
-    | '/carrinho'
-    | '/checkout'
     | '/contato'
     | '/licencas'
     | '/privacidade'
@@ -167,14 +132,11 @@ export interface FileRouteTypes {
     | '/termos'
     | '/admin/login'
     | '/beat/$slug'
-    | '/pedido/$id'
     | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CarrinhoRoute: typeof CarrinhoRoute
-  CheckoutRoute: typeof CheckoutRoute
   ContatoRoute: typeof ContatoRoute
   LicencasRoute: typeof LicencasRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
@@ -182,7 +144,6 @@ export interface RootRouteChildren {
   TermosRoute: typeof TermosRoute
   AdminLoginRoute: typeof AdminLoginRoute
   BeatSlugRoute: typeof BeatSlugRoute
-  PedidoIdRoute: typeof PedidoIdRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -193,20 +154,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/carrinho': {
-      id: '/carrinho'
-      path: '/carrinho'
-      fullPath: '/carrinho'
-      preLoaderRoute: typeof CarrinhoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/checkout': {
-      id: '/checkout'
-      path: '/checkout'
-      fullPath: '/checkout'
-      preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contato': {
@@ -265,20 +212,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BeatSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pedido/$id': {
-      id: '/pedido/$id'
-      path: '/pedido/$id'
-      fullPath: '/pedido/$id'
-      preLoaderRoute: typeof PedidoIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CarrinhoRoute: CarrinhoRoute,
-  CheckoutRoute: CheckoutRoute,
   ContatoRoute: ContatoRoute,
   LicencasRoute: LicencasRoute,
   PrivacidadeRoute: PrivacidadeRoute,
@@ -286,7 +224,6 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   AdminLoginRoute: AdminLoginRoute,
   BeatSlugRoute: BeatSlugRoute,
-  PedidoIdRoute: PedidoIdRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 export const routeTree = rootRouteImport

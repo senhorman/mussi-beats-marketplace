@@ -42,7 +42,7 @@ export function CoverArt({
       <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/30 via-transparent to-black/80" />
       <div className="absolute inset-0 opacity-15 border border-white/20 rounded-full scale-125" />
       <div className="absolute inset-0 opacity-10 border border-white/20 rounded-full scale-75" />
-      
+
       <span className="relative z-10 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] opacity-90 uppercase">
         {title ? title.slice(0, 2) : "M"}
       </span>
