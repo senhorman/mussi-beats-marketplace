@@ -5,14 +5,49 @@ import { fb, firebaseConfigured } from "./firebase";
 import type { Beat, License, StoreSettings } from "./types";
 
 export interface Catalog {
-  source: "demo" | "firebase";
+  source: "demo" | "firebase" | "local";
   beats: Beat[];
   licenses: License[];
   settings: StoreSettings;
 }
 
+export const PUBLISHED_CATALOG_KEY = "mussi_catalog_v1";
+
+export interface PublishedCatalog {
+  beats: Beat[];
+  licenses: License[];
+}
+
+/** Catalog published by the owner from the admin panel (kept in this browser). */
+export function loadPublishedCatalog(): PublishedCatalog | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = JSON.parse(localStorage.getItem(PUBLISHED_CATALOG_KEY) ?? "null") as unknown;
+    if (
+      raw &&
+      typeof raw === "object" &&
+      Array.isArray((raw as PublishedCatalog).beats) &&
+      Array.isArray((raw as PublishedCatalog).licenses)
+    ) {
+      return raw as PublishedCatalog;
+    }
+  } catch {
+    /* ignore corrupt payload */
+  }
+  return null;
+}
+
+export function savePublishedCatalog(catalog: PublishedCatalog): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(PUBLISHED_CATALOG_KEY, JSON.stringify(catalog));
+}
+
 async function loadCatalog(): Promise<Catalog> {
   if (!firebaseConfigured) {
+    const published = loadPublishedCatalog();
+    if (published) {
+      return { source: "local", beats: published.beats, licenses: published.licenses, settings: DEFAULT_SETTINGS };
+    }
     return { source: "demo", beats: DEMO_BEATS, licenses: DEMO_LICENSES, settings: DEFAULT_SETTINGS };
   }
   const { db, fs } = await fb();

@@ -44,13 +44,18 @@ export interface Beat {
   status: BeatStatus;
   coverUrl?: string;
   coverHue: number;
+  /** Direct audio preview URL (mp3). Used when there is no YouTube source. */
   previewUrl?: string;
+  /** YouTube video id (or full URL) used as the masked audio preview. */
+  youtubeId?: string;
   popularity: number;
   demo?: boolean;
   licensePrices?: Record<string, number>;
   disabledLicenses?: string[];
   /** Storage paths of private sale files. Never public URLs. */
   privateFiles?: Partial<Record<FileKind, string>>;
+  /** Owner-provided download URLs (Drive/Dropbox/etc). Revealed only after payment. */
+  downloads?: Partial<Record<FileKind, string>>;
   notes?: string;
 }
 

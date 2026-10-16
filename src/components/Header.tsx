@@ -23,7 +23,7 @@ export function Header() {
             </div>
             <div className="flex flex-col">
               <span className="font-display font-black text-xl tracking-tighter text-foreground flex items-center gap-1">
-                MUSSI
+                Mussy
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary" />
               </span>
             </div>

@@ -58,7 +58,7 @@ export function PersistentPlayer() {
               {current.title}
             </Link>
             <div className="flex items-center gap-2 text-xs text-muted-foreground truncate">
-              <span>Prod. by MUSSI</span>
+              <span>Prod. by Mussy</span>
               <span>•</span>
               <span className="font-mono text-[11px] text-primary/90">{current.bpm} BPM</span>
               {current.musicalKey && (

@@ -13,12 +13,17 @@ import {
   ShieldCheck,
   ExternalLink,
   Star,
+  Video,
+  Save,
+  Download,
 } from "lucide-react";
-import { useCatalog } from "../../lib/catalog";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCatalog, savePublishedCatalog } from "../../lib/catalog";
 import { useI18n } from "../../lib/i18n";
 import { formatUSD } from "../../lib/money";
 import { CoverArt } from "../../components/CoverArt";
-import type { Beat, License } from "../../lib/types";
+import type { Beat, FileKind, License } from "../../lib/types";
+import { parseYoutubeId } from "../../lib/youtube";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/")({
@@ -35,6 +40,51 @@ function AdminDashboardPage() {
   const [licensesList, setLicensesList] = useState<License[]>([]);
   const [ordersList, setOrdersList] = useState<any[]>([]);
   const [editingBeat, setEditingBeat] = useState<Partial<Beat> | null>(null);
+  const queryClient = useQueryClient();
+
+  const handlePublish = () => {
+    savePublishedCatalog({ beats: beatsList, licenses: licensesList });
+    queryClient.invalidateQueries({ queryKey: ["catalog"] });
+    toast.success(
+      lang === "pt"
+        ? "Catálogo publicado nesta loja (neste navegador)."
+        : "Catalog published to this store (this browser).",
+    );
+  };
+
+  const handleExportJson = () => {
+    const data = JSON.stringify({ beats: beatsList, licenses: licensesList }, null, 2);
+    const blob = new Blob([data], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mussi-catalog.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success(lang === "pt" ? "Catálogo exportado." : "Catalog exported.");
+  };
+
+  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as { beats?: Beat[]; licenses?: License[] };
+        if (Array.isArray(parsed.beats)) setBeatsList(parsed.beats);
+        if (Array.isArray(parsed.licenses)) setLicensesList(parsed.licenses);
+        toast.success(lang === "pt" ? "Catálogo importado." : "Catalog imported.");
+      } catch {
+        toast.error(lang === "pt" ? "JSON inválido." : "Invalid JSON.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  const setDownloadLink = (kind: FileKind, value: string) => {
+    setEditingBeat((prev) => (prev ? { ...prev, downloads: { ...(prev.downloads ?? {}), [kind]: value } } : prev));
+  };
 
   useEffect(() => {
     const auth = localStorage.getItem("mussi_admin_auth");
@@ -148,7 +198,7 @@ function AdminDashboardPage() {
         id: `beat_${Date.now()}`,
         title: editingBeat.title,
         slug: editingBeat.slug.toLowerCase().replace(/\s+/g, "-"),
-        description: editingBeat.description || { en: "Original instrumental by Mussi.", pt: "Beat autoral por Mussi." },
+        description: editingBeat.description || { en: "Original instrumental by Mussy.", pt: "Beat autoral por Mussy." },
         genre: editingBeat.genre || "Trap",
         vibe: editingBeat.vibe || "Dark",
         tags: editingBeat.tags || ["trap", "hard"],
@@ -159,12 +209,10 @@ function AdminDashboardPage() {
         featured: Boolean(editingBeat.featured),
         status: editingBeat.status || "published",
         coverHue: editingBeat.coverHue || 125,
-        previewUrl: editingBeat.previewUrl || "/previews/demo-1.mp3",
         popularity: 50,
-        privateFiles: editingBeat.privateFiles || {
-          mp3: "/previews/demo-1.mp3",
-          wav: "/previews/demo-1.mp3",
-        },
+        ...(editingBeat.previewUrl ? { previewUrl: editingBeat.previewUrl } : {}),
+        ...(editingBeat.youtubeId ? { youtubeId: editingBeat.youtubeId } : {}),
+        ...(editingBeat.downloads ? { downloads: editingBeat.downloads } : {}),
       };
       setBeatsList((prev) => [newBeat, ...prev]);
       toast.success("Novo beat cadastrado com sucesso!");
@@ -182,7 +230,7 @@ function AdminDashboardPage() {
           </div>
           <div>
             <h1 className="font-display font-black text-xl text-foreground flex items-center gap-2">
-              <span>MUSSI STUDIO ADMIN</span>
+              <span>Mussy STUDIO ADMIN</span>
               <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30">
                 PRODUCER
               </span>
@@ -193,7 +241,29 @@ function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={handlePublish}
+            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-primary text-primary-foreground flex items-center gap-1.5 transition-colors hover:bg-primary/90"
+            title={lang === "pt" ? "Publicar catálogo na loja" : "Publish catalog to store"}
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>{lang === "pt" ? "Publicar" : "Publish"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportJson}
+            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface hover:bg-muted text-foreground border border-border flex items-center gap-1.5 transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>JSON</span>
+          </button>
+          <label className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface hover:bg-muted text-foreground border border-border flex items-center gap-1.5 transition-colors cursor-pointer">
+            <Upload className="w-3.5 h-3.5" />
+            <span>{lang === "pt" ? "Importar" : "Import"}</span>
+            <input type="file" accept="application/json" className="hidden" onChange={handleImportJson} />
+          </label>
           <Link
             to="/"
             className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface hover:bg-muted text-foreground border border-border flex items-center gap-1.5 transition-colors"
@@ -529,6 +599,50 @@ function AdminDashboardPage() {
                 </div>
               </div>
 
+              <div className="p-4 rounded-xl bg-surface/50 border border-border/80 space-y-3">
+                <span className="font-semibold text-foreground flex items-center gap-1.5">
+                  <Video className="w-4 h-4 text-primary" />
+                  {lang === "pt" ? "Link do YouTube (prévia / áudio mascarado)" : "YouTube link (masked audio preview)"}
+                </span>
+                <input
+                  type="text"
+                  value={editingBeat.youtubeId || ""}
+                  onChange={(e) => setEditingBeat({ ...editingBeat, youtubeId: e.target.value })}
+                  placeholder="https://youtu.be/XXXXXXXXXXX"
+                  className="w-full px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none font-mono"
+                />
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  {lang === "pt"
+                    ? "A prévia toca apenas o áudio deste vídeo, escondido atrás da capa. Nada de player de vídeo."
+                    : "The preview plays only this video's audio, hidden behind the cover. No video player."}
+                  {editingBeat.youtubeId && !parseYoutubeId(editingBeat.youtubeId) ? (
+                    <span className="block text-destructive mt-1">
+                      {lang === "pt" ? "Link do YouTube inválido." : "Invalid YouTube link."}
+                    </span>
+                  ) : null}
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-black/40 border border-primary/20 space-y-3">
+                <span className="font-semibold text-primary block">
+                  {lang === "pt"
+                    ? "Links de download (liberados só após o pagamento)"
+                    : "Download links (released only after payment)"}
+                </span>
+                {(["mp3", "wav", "stems"] as FileKind[]).map((kind) => (
+                  <div key={kind} className="space-y-1">
+                    <label className="text-[11px] uppercase font-mono text-muted-foreground">{kind}</label>
+                    <input
+                      type="url"
+                      value={editingBeat.downloads?.[kind] ?? ""}
+                      onChange={(e) => setDownloadLink(kind, e.target.value)}
+                      placeholder="https://drive.google.com/..."
+                      className="w-full px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none font-mono"
+                    />
+                  </div>
+                ))}
+              </div>
+
               <div className="p-4 rounded-xl bg-black/40 border border-primary/20 space-y-2">
                 <div className="flex items-center gap-2 text-primary font-bold">
                   <Upload className="w-4 h-4" />
@@ -683,8 +797,17 @@ function AdminDashboardPage() {
               <p>VITE_FIREBASE_PROJECT_ID=seu_projeto_id</p>
               <p>VITE_FIREBASE_STORAGE_BUCKET=seu_projeto.appspot.com</p>
               <p>VITE_FIREBASE_APP_ID=seu_app_id</p>
-              <p>VITE_STRIPE_PUBLISHABLE_KEY=pk_live_ou_test_...</p>
+              <p>VITE_PAYPAL_CLIENT_ID=client_id_publico</p>
+              <p>PAYPAL_CLIENT_ID=client_id</p>
+              <p>PAYPAL_CLIENT_SECRET=client_secret</p>
+              <p>PAYPAL_ENV=sandbox</p>
             </div>
+
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {lang === "pt"
+                ? "O PayPal usa as variáveis acima: VITE_PAYPAL_CLIENT_ID (público, renderiza o botão) e PAYPAL_CLIENT_ID/SECRET/ENV (servidor, criam e capturam o pedido). Use PAYPAL_ENV=sandbox para testes e =live para produção. Os links de download de cada beat são informados no cadastro do beat e só aparecem após o pagamento."
+                : "PayPal uses the variables above: VITE_PAYPAL_CLIENT_ID (public, renders the button) and PAYPAL_CLIENT_ID/SECRET/ENV (server, create and capture the order). Use PAYPAL_ENV=sandbox for testing and =live for production. Each beat's download links are set in the beat form and only appear after payment."}
+            </p>
           </div>
         </div>
       )}

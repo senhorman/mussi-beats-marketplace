@@ -13,13 +13,13 @@ export function Footer() {
           <div className="md:col-span-2 space-y-4">
             <Link to="/" className="inline-flex items-center gap-2 text-foreground font-display font-black text-2xl tracking-tighter">
               <Disc3 className="w-5 h-5 text-primary" />
-              MUSSI
+              Mussy
               <span className="w-1.5 h-1.5 rounded-full bg-primary" />
             </Link>
             <p className="max-w-md text-xs sm:text-sm text-muted-foreground leading-relaxed">
               {lang === "pt"
-                ? "Loja oficial de instrumentais autorais e exclusivos do produtor musical Mussi. Licenciamento direto, audição sem fricção e entrega imediata sem necessidade de conta."
-                : "Official original beat store by independent music producer Mussi. Direct licensing, rapid previewing, and instant delivery with no account required."}
+                ? "Loja oficial de instrumentais autorais e exclusivos do produtor musical Mussy. Licenciamento direto, audição sem fricção e entrega imediata sem necessidade de conta."
+                : "Official original beat store by independent music producer Mussy. Direct licensing, rapid previewing, and instant delivery with no account required."}
             </p>
             <div className="flex items-center gap-3 text-xs text-muted-foreground pt-1">
               <span className="inline-flex items-center gap-1.5 text-foreground/80">

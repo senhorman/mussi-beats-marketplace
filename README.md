@@ -1,6 +1,6 @@
-# Mussi Beats Marketplace
+# Mussy Beats Marketplace
 
-Crie um site completo, responsivo e profissional chamado Mussy, uma loja de beats autorais de um único produtor. A referência funcional é uma loja de beats de produtor como a página pública da Airbit que compartilhei: catálogo direto, audição rápida, licenças claras, carrinho simples e compra sem obrigar o cliente a criar conta. Use a referência apenas para entender o tipo de experiência. Não copie marca, identidade visual, textos, layout exato ou elementos proprietários de Airbit, BeatStars ou qualquer concorrente. Crie uma identidade própria para Mussi.
+Crie um site completo, responsivo e profissional chamado Mussy, uma loja de beats autorais de um único produtor. A referência funcional é uma loja de beats de produtor como a página pública da Airbit que compartilhei: catálogo direto, audição rápida, licenças claras, carrinho simples e compra sem obrigar o cliente a criar conta. Use a referência apenas para entender o tipo de experiência. Não copie marca, identidade visual, textos, layout exato ou elementos proprietários de Airbit, BeatStars ou qualquer concorrente. Crie uma identidade própria para Mussy.
 
 1. Objetivo do produto
 
@@ -45,7 +45,7 @@ Não use dados ou botões falsos que pareçam funcionar. Se uma integração dep
 Crie uma estética premium, contemporânea e autoral, adequada a um produtor musical. A interface deve parecer uma loja real e refinada, não um template genérico de dashboard.
 
 •
-Nome e wordmark: MUSSI. Use tipografia expressiva para títulos e uma fonte sans-serif muito legível para a interface.
+Nome e wordmark: Mussy. Use tipografia expressiva para títulos e uma fonte sans-serif muito legível para a interface.
 
 •
 Direção visual: base escura em grafite/preto, superfícies em tons carvão, texto claro e um acento de cor marcante e consistente, como verde-lima ou âmbar. Garanta contraste acessível. Evite excesso de gradientes, brilhos, cards com aparência genérica ou efeitos exagerados.
@@ -98,7 +98,7 @@ Páginas simples de Termos de Uso, Privacidade e Contato, com textos editáveis 
 
 5. Cabeçalho e experiência do catálogo
 
-No cabeçalho, mostre o wordmark MUSSI, links para catálogo, licenças e sobre, além de ícone de carrinho com contador. O cabeçalho deve adaptar-se a celular e permanecer compacto durante a rolagem.
+No cabeçalho, mostre o wordmark Mussy, links para catálogo, licenças e sobre, além de ícone de carrinho com contador. O cabeçalho deve adaptar-se a celular e permanecer compacto durante a rolagem.
 
 Na página inicial, incluir:
 
@@ -179,7 +179,7 @@ Pagamento internacional: mantenha uma camada de integração que permita selecio
 
 Gere a sessão/preferência de pagamento exclusivamente no servidor. Envie o valor em USD calculado no backend, validando novamente os preços e a licença cadastrados; nunca confie no valor vindo do navegador. Use webhook assinado do provedor para confirmar o pagamento. Nunca considere uma compra paga apenas pelo retorno do navegador, query string ou URL de sucesso. Não armazene dados de cartão.
 
-O checkout da loja Mussi não deve exigir que o comprador crie conta. Prefira pagamento por cartão no checkout hospedado pelo provedor. Se o PayPal for ativado, ofereça-o como opção adicional; o pagamento com cartão sem conta PayPal depende da elegibilidade e das regras do próprio PayPal para a transação, localização e risco, portanto não prometa que essa opção aparecerá para todos.
+O checkout da loja Mussy não deve exigir que o comprador crie conta. Prefira pagamento por cartão no checkout hospedado pelo provedor. Se o PayPal for ativado, ofereça-o como opção adicional; o pagamento com cartão sem conta PayPal depende da elegibilidade e das regras do próprio PayPal para a transação, localização e risco, portanto não prometa que essa opção aparecerá para todos.
 
 Mostre o preço final em USD antes de redirecionar ao pagamento. Considere informar que a cobrança será processada pelo provedor escolhido e que o emissor do cartão do comprador pode aplicar conversão ou tarifas. Mostre mensagens e e-mails em inglês por padrão e em português se o comprador selecionar esse idioma.
 
@@ -339,7 +339,7 @@ Ao final, apresente um resumo do que está implementado, as integrações ainda 
 Campos para personalizar antes de publicar
 
 •
-Nome artístico exibido: Mussi (confirmar grafia e estilo do nome)
+Nome artístico exibido: Mussy (confirmar grafia e estilo do nome)
 
 •
 E-mail de contato: [seu e-mail]
@@ -370,7 +370,7 @@ Política de validade dos links de download: [definir]
 
 Observação importante
 
-O público internacional pode comprar sem criar conta na Mussi, mas a administração precisa de acesso privado. Para receber beats novos e manter arquivos protegidos, o projeto precisa de armazenamento e lógica server-side. O prompt pede Firebase, não Supabase. Vender em USD significa cobrar o cliente em dólares; não garante que o provedor deposite dólares na conta bancária do vendedor. Isso depende do país e das opções de liquidação/saque da conta comercial. O pagamento real também depende de abrir/configurar uma conta de provedor elegível e adicionar suas credenciais no ambiente seguro do projeto.
+O público internacional pode comprar sem criar conta na Mussy, mas a administração precisa de acesso privado. Para receber beats novos e manter arquivos protegidos, o projeto precisa de armazenamento e lógica server-side. O prompt pede Firebase, não Supabase. Vender em USD significa cobrar o cliente em dólares; não garante que o provedor deposite dólares na conta bancária do vendedor. Isso depende do país e das opções de liquidação/saque da conta comercial. O pagamento real também depende de abrir/configurar uma conta de provedor elegível e adicionar suas credenciais no ambiente seguro do projeto.
 
 This project was built with [Lovable](https://lovable.dev).
 

@@ -28,8 +28,8 @@ export function BeatRow({ beat, licenses, onOpenLicenses }: BeatRowProps) {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${beat.title} - Prod. by MUSSI`,
-          text: `Check out "${beat.title}" on MUSSI beat store`,
+          title: `${beat.title} - Prod. by Mussy`,
+          text: `Check out "${beat.title}" on Mussy beat store`,
           url,
         });
         return;

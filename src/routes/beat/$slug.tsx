@@ -70,8 +70,8 @@ function BeatDetailPage() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${beat.title} - Prod. by MUSSI`,
-          text: `Listen and license "${beat.title}" on MUSSI beat store`,
+          title: `${beat.title} - Prod. by Mussy`,
+          text: `Listen and license "${beat.title}" on Mussy beat store`,
           url,
         });
         return;
@@ -166,7 +166,7 @@ function BeatDetailPage() {
 
             <p className="text-sm font-medium text-muted-foreground">
               {lang === "pt" ? "Produzido e mixado por" : "Produced and mixed by"}{" "}
-              <span className="text-foreground font-bold">MUSSI</span>
+              <span className="text-foreground font-bold">Mussy</span>
             </p>
           </div>
 

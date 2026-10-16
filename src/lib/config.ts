@@ -2,7 +2,7 @@ import type { StoreSettings } from "./types";
 
 /** Store-level constants. Editable values also live in Firestore (storeSettings/public). */
 export const CURRENCY = "USD";
-export const PRODUCER_NAME = "Mussi";
+export const PRODUCER_NAME = "Mussy";
 export const DOWNLOAD_LINK_HOURS = 24;
 
 const REVIEW_EN =
@@ -11,14 +11,14 @@ const REVIEW_PT =
   "RASCUNHO — O proprietário deve revisar e adaptar este texto para sua jurisdição antes do lançamento.";
 
 export const DEFAULT_SETTINGS: StoreSettings = {
-  artistName: "MUSSI",
+  artistName: "Mussy",
   tagline: {
     en: "Original beats to shape your next track.",
     pt: "Beats autorais para dar forma à sua próxima faixa.",
   },
   about: {
-    en: "Mussi is an independent producer crafting original instrumentals — from dusty boom bap to late-night trap and warm R&B. Every beat in this store is made in-house, licensed directly, and delivered instantly after payment.",
-    pt: "Mussi é um produtor independente que cria instrumentais autorais — do boom bap empoeirado ao trap de madrugada e R&B aconchegante. Todo beat desta loja é produzido internamente, licenciado diretamente e entregue logo após o pagamento.",
+    en: "Mussy is an independent producer crafting original instrumentals — from dusty boom bap to late-night trap and warm R&B. Every beat in this store is made in-house, licensed directly, and delivered instantly after payment.",
+    pt: "Mussy é um produtor independente que cria instrumentais autorais — do boom bap empoeirado ao trap de madrugada e R&B aconchegante. Todo beat desta loja é produzido internamente, licenciado diretamente e entregue logo após o pagamento.",
   },
   contactEmail: "",
   instagram: "",

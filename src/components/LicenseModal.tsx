@@ -57,7 +57,7 @@ export function LicenseModal({ beat, licenses, open, onClose }: LicenseModalProp
                 {beat.title}
               </h2>
               <p className="text-xs text-muted-foreground flex items-center gap-2">
-                <span>Prod. by MUSSI</span>
+                <span>Prod. by Mussy</span>
                 <span>•</span>
                 <span>{beat.bpm} BPM</span>
                 {beat.musicalKey && <span>• {beat.musicalKey}</span>}

@@ -31,7 +31,7 @@ function AboutPage() {
           <span>{lang === "pt" ? "Sobre o Produtor" : "About the Producer"}</span>
         </div>
         <h1 className="font-display font-black text-4xl sm:text-5xl text-foreground tracking-tight">
-          MUSSI
+          Mussy
         </h1>
         <p className="text-base sm:text-lg text-primary font-medium">
           {tl(settings?.tagline)}
