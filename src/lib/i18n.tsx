@@ -144,6 +144,10 @@ const en = {
   "lic.exclusive": "Exclusive",
   "lic.from": "from",
   "about.title": "About",
+  "about.headline": "WHO I AM",
+  "about.bio":
+    "My name is Naamã Gabriel, a Brazilian music producer born and raised in São Paulo. I've been making music since I was 12 years old, and at 20 I'm now pursuing it as a career.",
+  "producer.headline": "Do you know who produced it?",
   "legal.terms": "Terms of Use",
   "legal.privacy": "Privacy",
   "legal.contact": "Contact",
@@ -313,6 +317,10 @@ const pt: Record<Key, string> = {
   "lic.exclusive": "Exclusiva",
   "lic.from": "a partir de",
   "about.title": "Sobre",
+  "about.headline": "QUEM SOU EU",
+  "about.bio":
+    "Meu nome é Naamã Gabriel, sou um produtor musical brasileiro nascido e criado em São Paulo. Faço música desde os meus 12 anos e, aos 20, estou seguindo essa carreira.",
+  "producer.headline": "Você sabe quem produziu?",
   "legal.terms": "Termos de Uso",
   "legal.privacy": "Privacidade",
   "legal.contact": "Contato",

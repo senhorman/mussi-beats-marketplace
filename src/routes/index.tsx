@@ -222,7 +222,7 @@ function IndexPage() {
               willChange: "transform",
             }}
           >
-            WHO I AM
+            {t("about.headline")}
           </h2>
 
           <div
@@ -251,9 +251,7 @@ function IndexPage() {
           </div>
 
           <p className="max-w-2xl mx-auto text-base sm:text-lg text-muted-foreground leading-relaxed">
-            My name is Naamã Gabriel, a Brazilian music producer born and raised in São Paulo.
-            I&rsquo;ve been making music since I was 12 years old, and at 20 I&rsquo;m now pursuing
-            it as a career.
+            {t("about.bio")}
           </p>
 
           <a
