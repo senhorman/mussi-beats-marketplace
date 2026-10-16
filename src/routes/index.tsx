@@ -117,13 +117,18 @@ function IndexPage() {
   return (
     <div className="space-y-12">
       <section className="relative overflow-hidden pt-12 pb-16 md:pt-20 md:pb-24 border-b border-border/60">
-        {/* Background photo, faded into the page background from the bottom up */}
+        {/* Background video, faded into the page background from the bottom up */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-          <img
-            src="/eu.png"
-            alt=""
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
             className="h-full w-full object-cover object-[50%_35%] opacity-20"
-          />
+          >
+            <source src="/hero.mp4" type="video/mp4" />
+          </video>
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent" />
         </div>
 
