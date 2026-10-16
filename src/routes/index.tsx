@@ -1,10 +1,11 @@
 ﻿import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
-import { Disc3, AlertCircle, ArrowDown, Music2, RefreshCw } from "lucide-react";
+import { Disc3, AlertCircle, Music2, RefreshCw } from "lucide-react";
 import { useCatalog, startingPrice } from "../lib/catalog";
 import { useI18n } from "../lib/i18n";
 import { BeatRow } from "../components/BeatRow";
 import { FilterBar, type FilterState } from "../components/FilterBar";
+import { SearchBar } from "../components/SearchBar";
 import { LicenseModal } from "../components/LicenseModal";
 import type { Beat } from "../lib/types";
 
@@ -135,16 +136,12 @@ function IndexPage() {
             {t("hero.sub")}
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={scrollToCatalog}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-primary text-primary-foreground font-display font-bold text-sm hover:scale-105 active:scale-95 transition-all"
-            >
-              <Music2 className="w-4 h-4 fill-current" />
-              <span>{t("hero.cta")}</span>
-              <ArrowDown className="w-4 h-4 ml-1" />
-            </button>
+          <div className="pt-2 max-w-xl mx-auto w-full">
+            <SearchBar
+              value={filters.search}
+              onChange={(value) => setFilters({ ...filters, search: value })}
+              onSubmit={scrollToCatalog}
+            />
           </div>
         </div>
       </section>

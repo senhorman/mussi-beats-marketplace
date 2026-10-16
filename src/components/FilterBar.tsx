@@ -1,5 +1,5 @@
 ﻿import { useState } from "react";
-import { Search, SlidersHorizontal, X, ArrowUpDown } from "lucide-react";
+import { SlidersHorizontal, X, ArrowUpDown } from "lucide-react";
 import { useI18n } from "../lib/i18n";
 
 export interface FilterState {
@@ -64,62 +64,37 @@ export function FilterBar({
 
   return (
     <div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="search"
-            value={filters.search}
-            onChange={(e) => onChange({ ...filters, search: e.target.value })}
-            placeholder={t("search.placeholder")}
-            aria-label={t("search.label")}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface/70 border border-border/80 focus:border-primary focus:ring-1 focus:ring-primary text-sm text-foreground placeholder:text-muted-foreground outline-none transition-all shadow-inner"
-          />
-          {filters.search && (
-            <button
-              type="button"
-              onClick={() => onChange({ ...filters, search: "" })}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="relative">
-            <select
-              value={filters.sort}
-              onChange={(e) =>
-                onChange({ ...filters, sort: e.target.value as FilterState["sort"] })
-              }
-              className="appearance-none pl-8 pr-8 py-2.5 rounded-xl bg-surface/70 border border-border/80 text-xs font-semibold text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer"
-              aria-label={t("f.sort")}
-            >
-              <option value="newest">{t("sort.newest")}</option>
-              <option value="popular">{t("sort.popular")}</option>
-              <option value="bpmAsc">{t("sort.bpmAsc")}</option>
-              <option value="bpmDesc">{t("sort.bpmDesc")}</option>
-              <option value="priceAsc">{t("sort.priceAsc")}</option>
-              <option value="priceDesc">{t("sort.priceDesc")}</option>
-            </select>
-            <ArrowUpDown className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowAdvanced(!showAdvanced)}
-            className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-colors ${
-              showAdvanced || hasActiveFilters
-                ? "bg-primary/10 border-primary/40 text-primary"
-                : "bg-surface/70 border-border/80 text-muted-foreground hover:text-foreground"
-            }`}
+      <div className="flex items-center gap-2 flex-wrap">
+        <div className="relative">
+          <select
+            value={filters.sort}
+            onChange={(e) => onChange({ ...filters, sort: e.target.value as FilterState["sort"] })}
+            className="appearance-none pl-8 pr-8 py-2.5 rounded-xl bg-surface/70 border border-border/80 text-xs font-semibold text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none cursor-pointer"
+            aria-label={t("f.sort")}
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>{t("f.filters")}</span>
-            {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />}
-          </button>
+            <option value="newest">{t("sort.newest")}</option>
+            <option value="popular">{t("sort.popular")}</option>
+            <option value="bpmAsc">{t("sort.bpmAsc")}</option>
+            <option value="bpmDesc">{t("sort.bpmDesc")}</option>
+            <option value="priceAsc">{t("sort.priceAsc")}</option>
+            <option value="priceDesc">{t("sort.priceDesc")}</option>
+          </select>
+          <ArrowUpDown className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
+
+        <button
+          type="button"
+          onClick={() => setShowAdvanced(!showAdvanced)}
+          className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-colors ${
+            showAdvanced || hasActiveFilters
+              ? "bg-primary/10 border-primary/40 text-primary"
+              : "bg-surface/70 border-border/80 text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+          <span>{t("f.filters")}</span>
+          {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />}
+        </button>
       </div>
 
       {showAdvanced && (
