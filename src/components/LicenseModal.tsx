@@ -1,8 +1,7 @@
 ﻿import { Link } from "@tanstack/react-router";
-import { ShieldCheck, Zap, X, ExternalLink, Camera } from "lucide-react";
+import { X } from "lucide-react";
 import type { Beat } from "../lib/types";
 import { useI18n } from "../lib/i18n";
-import { formatUSD } from "../lib/money";
 import { CoverArt } from "./CoverArt";
 
 const EXCLUSIVE_URL = "https://www.instagram.com/mussy.wav/";
@@ -21,86 +20,50 @@ export function LicenseModal({ beat, open, onClose }: LicenseModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div
-        className="relative w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95"
+        className="relative w-full max-w-md bg-card border border-border rounded-2xl overflow-hidden max-h-[90vh] flex flex-col animate-in zoom-in-95"
         role="dialog"
         aria-modal="true"
         aria-labelledby="license-modal-title"
       >
-        <div className="p-5 border-b border-border/80 flex items-center justify-between gap-4 bg-surface/50">
+        <div className="p-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <CoverArt title={beat.title} hue={beat.coverHue} coverUrl={beat.coverUrl} size="sm" />
             <div className="min-w-0">
               <h2
                 id="license-modal-title"
-                className="font-display font-bold text-lg text-foreground truncate"
+                className="font-display font-bold text-base text-foreground truncate"
               >
                 {beat.title}
               </h2>
-              <p className="text-xs text-muted-foreground flex items-center gap-2">
-                <span>Prod. by Mussy</span>
-                <span>•</span>
-                <span>{beat.bpm} BPM</span>
-                {beat.musicalKey && <span>• {beat.musicalKey}</span>}
+              <p className="text-[11px] text-muted-foreground truncate">
+                Prod. by Mussy · {beat.bpm} BPM
+                {beat.musicalKey ? ` · ${beat.musicalKey}` : ""}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-surface hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full hover:bg-surface text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors shrink-0"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-5 overflow-y-auto space-y-4">
-          <div className="text-xs text-muted-foreground bg-primary/5 border border-primary/20 rounded-lg p-3 flex items-start gap-2.5">
-            <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-            <p className="leading-relaxed">
-              {lang === "pt"
-                ? "Licenças oficiais sem royalties adicionais. O pagamento e a entrega dos arquivos são feitos pela Payhip."
-                : "Official royalty-free licenses directly from the producer. Payment and file delivery are handled by Payhip."}
-            </p>
-          </div>
-
+        <div className="px-5 pb-6 space-y-2">
           {beat.payhipUrl ? (
             <a
               href={beat.payhipUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-3 p-4 rounded-xl border border-primary/50 bg-primary/10 hover:bg-primary/15 transition-colors"
+              className="block w-full text-center px-5 py-3.5 rounded-xl bg-success text-background font-display font-bold hover:opacity-90 transition-opacity"
             >
-              <div>
-                <span className="block font-display font-bold text-foreground">
-                  {lang === "pt" ? "Comprar via Payhip" : "Buy on Payhip"}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {lang === "pt"
-                    ? "Pagamento e entrega seguros pela Payhip"
-                    : "Secure payment and delivery via Payhip"}
-                </span>
-              </div>
-              <span className="flex items-center gap-2">
-                {beat.priceCents ? (
-                  <span className="font-display font-black text-xl text-primary">
-                    {formatUSD(beat.priceCents)}
-                  </span>
-                ) : null}
-                <span className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-primary-foreground flex items-center gap-1">
-                  <Zap className="w-3 h-3 fill-current" />
-                  {lang === "pt" ? "Comprar" : "Buy"}
-                </span>
-              </span>
+              {lang === "pt" ? "Comprar na Payhip" : "Buy on Payhip"}
             </a>
           ) : (
-            <div className="p-4 rounded-xl border border-warning/30 bg-warning/5 text-xs text-muted-foreground flex items-start gap-2.5">
-              <ExternalLink className="w-4 h-4 text-warning shrink-0 mt-0.5" />
-              <p className="leading-relaxed">
-                {lang === "pt"
-                  ? "A compra deste beat ainda não foi ativada. O produtor precisa adicionar o link do Payhip nos detalhes do beat."
-                  : "Purchase for this beat isn't enabled yet. The producer needs to add the Payhip link in the beat details."}
-              </p>
+            <div className="w-full text-center px-5 py-3.5 rounded-xl bg-surface border border-border text-sm text-muted-foreground">
+              {lang === "pt" ? "Compra ainda não ativada" : "Purchase not enabled yet"}
             </div>
           )}
 
@@ -108,25 +71,24 @@ export function LicenseModal({ beat, open, onClose }: LicenseModalProps) {
             href={EXCLUSIVE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full p-4 rounded-xl bg-foreground text-background hover:opacity-90 transition-opacity font-display font-bold"
+            className="block w-full text-center px-5 py-3 rounded-xl text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
           >
-            <Camera className="w-4 h-4" />
-            <span>{lang === "pt" ? "Comprar Exclusivo" : "Buy Exclusive"}</span>
+            {lang === "pt" ? "Comprar Exclusivo" : "Buy Exclusive"}
           </a>
         </div>
 
-        <div className="p-4 border-t border-border/80 bg-surface/30 flex items-center justify-between text-xs text-muted-foreground">
+        <div className="px-5 py-3 border-t border-border/60 flex items-center justify-between text-[11px] text-muted-foreground">
           <Link
             to="/licencas"
             onClick={onClose}
-            className="hover:text-primary underline transition-colors"
+            className="hover:text-foreground underline underline-offset-2 transition-colors"
           >
             {t("beat.terms")}
           </Link>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-surface hover:bg-muted text-foreground border border-border"
+            className="hover:text-foreground transition-colors"
           >
             {lang === "pt" ? "Fechar" : "Close"}
           </button>
