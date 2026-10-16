@@ -49,6 +49,24 @@ export async function deleteBeat(id: string): Promise<void> {
   if (error) throw error;
 }
 
+/** Resolve a published beat from its shareable short code. */
+export async function findBeatByShortCode(code: string): Promise<Beat | null> {
+  const beats = await fetchPublishedBeats();
+  const target = code.toLowerCase();
+  return beats.find((b) => b.shortCode?.toLowerCase() === target) ?? null;
+}
+
+/** Persist only the short code on the beat's public data (keeps private links intact). */
+export async function assignShortCode(beat: Beat, code: string): Promise<void> {
+  const { downloads, ...pub } = beat;
+  void downloads;
+  const { error } = await supabase
+    .from("beats")
+    .update({ data: { ...pub, shortCode: code } as never, updated_at: new Date().toISOString() })
+    .eq("id", beat.id);
+  if (error) throw error;
+}
+
 export async function isCurrentUserAdmin(): Promise<boolean> {
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) return false;

@@ -18,6 +18,8 @@ import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as BeatSlugRouteImport } from './routes/beat/$slug'
+import { Route as PSlugRouteImport } from './routes/p/$slug'
+import { Route as SCodeRouteImport } from './routes/s/$code'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +66,16 @@ const BeatSlugRoute = BeatSlugRouteImport.update({
   path: '/beat/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PSlugRoute = PSlugRouteImport.update({
+  id: '/p/$slug',
+  path: '/p/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SCodeRoute = SCodeRouteImport.update({
+  id: '/s/$code',
+  path: '/s/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -74,6 +86,8 @@ export interface FileRoutesByFullPath {
   '/termos': typeof TermosRoute
   '/admin/login': typeof AdminLoginRoute
   '/beat/$slug': typeof BeatSlugRoute
+  '/p/$slug': typeof PSlugRoute
+  '/s/$code': typeof SCodeRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -85,6 +99,8 @@ export interface FileRoutesByTo {
   '/termos': typeof TermosRoute
   '/admin/login': typeof AdminLoginRoute
   '/beat/$slug': typeof BeatSlugRoute
+  '/p/$slug': typeof PSlugRoute
+  '/s/$code': typeof SCodeRoute
   '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
@@ -97,6 +113,8 @@ export interface FileRoutesById {
   '/termos': typeof TermosRoute
   '/admin/login': typeof AdminLoginRoute
   '/beat/$slug': typeof BeatSlugRoute
+  '/p/$slug': typeof PSlugRoute
+  '/s/$code': typeof SCodeRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -110,6 +128,8 @@ export interface FileRouteTypes {
     | '/termos'
     | '/admin/login'
     | '/beat/$slug'
+    | '/p/$slug'
+    | '/s/$code'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -121,6 +141,8 @@ export interface FileRouteTypes {
     | '/termos'
     | '/admin/login'
     | '/beat/$slug'
+    | '/p/$slug'
+    | '/s/$code'
     | '/admin'
   id:
     | '__root__'
@@ -132,6 +154,8 @@ export interface FileRouteTypes {
     | '/termos'
     | '/admin/login'
     | '/beat/$slug'
+    | '/p/$slug'
+    | '/s/$code'
     | '/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -144,6 +168,8 @@ export interface RootRouteChildren {
   TermosRoute: typeof TermosRoute
   AdminLoginRoute: typeof AdminLoginRoute
   BeatSlugRoute: typeof BeatSlugRoute
+  PSlugRoute: typeof PSlugRoute
+  SCodeRoute: typeof SCodeRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -212,6 +238,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BeatSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/p/$slug': {
+      id: '/p/$slug'
+      path: '/p/$slug'
+      fullPath: '/p/$slug'
+      preLoaderRoute: typeof PSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$code': {
+      id: '/s/$code'
+      path: '/s/$code'
+      fullPath: '/s/$code'
+      preLoaderRoute: typeof SCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -224,6 +264,8 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   AdminLoginRoute: AdminLoginRoute,
   BeatSlugRoute: BeatSlugRoute,
+  PSlugRoute: PSlugRoute,
+  SCodeRoute: SCodeRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 export const routeTree = rootRouteImport

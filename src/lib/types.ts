@@ -57,6 +57,8 @@ export interface Beat {
   /** Owner-provided download URLs (Drive/Dropbox/etc). Revealed only after payment. */
   downloads?: Partial<Record<FileKind, string>>;
   notes?: string;
+  /** Stable short code used for the shareable short link (/s/<code>). */
+  shortCode?: string | undefined;
   /** Payhip product link used for direct purchase. */
   payhipUrl?: string | undefined;
   /** Main price shown for this beat (cents, USD). */

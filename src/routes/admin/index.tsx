@@ -16,6 +16,8 @@ import {
   Video,
   Save,
   Download,
+  Link2,
+  Check,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCatalog } from "../../lib/catalog";
@@ -27,12 +29,14 @@ import { parseYoutubeId } from "../../lib/youtube";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  assignShortCode,
   deleteBeat,
   fetchAllBeatsAdmin,
   imageFileToDataUrl,
   isCurrentUserAdmin,
   saveBeat,
 } from "../../lib/beats-db";
+import { generateShortCode, productUrl, shortUrl } from "../../lib/shortlink";
 
 export const Route = createFileRoute("/admin/")({
   ssr: false,
@@ -67,6 +71,7 @@ function AdminDashboardPage() {
   const [priceText, setPriceText] = useState("");
   const [saving, setSaving] = useState(false);
   const [ready, setReady] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   const reload = async () => {
@@ -162,6 +167,7 @@ function AdminDashboardPage() {
         title: `${beat.title} (Copy)`,
         status: "draft",
         featured: false,
+        shortCode: undefined,
       },
       "Beat duplicado como rascunho!",
     );
@@ -176,6 +182,51 @@ function AdminDashboardPage() {
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao excluir");
     }
+  };
+
+  const copyValue = async (value: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedId(key);
+      toast.success(lang === "pt" ? "Link copiado!" : "Link copied!");
+      setTimeout(() => setCopiedId((c) => (c === key ? null : c)), 1800);
+    } catch {
+      toast.error(lang === "pt" ? "Não foi possível copiar." : "Couldn't copy.");
+    }
+  };
+
+  const handleCopyLink = (beat: Beat) => {
+    void copyValue(beat.shortCode ? shortUrl(beat.shortCode) : productUrl(beat.slug), beat.id);
+  };
+
+  const handleGenerateAllLinks = async () => {
+    const missing = beatsList.filter((b) => b.status === "published" && !b.shortCode);
+    if (!missing.length) {
+      toast.info(
+        lang === "pt"
+          ? "Todos os beats já têm link curto."
+          : "All beats already have a short link.",
+      );
+      return;
+    }
+    const taken = beatsList.map((b) => b.shortCode).filter(Boolean) as string[];
+    let count = 0;
+    for (const b of missing) {
+      const code = generateShortCode(taken);
+      taken.push(code);
+      try {
+        await assignShortCode({ ...b, shortCode: code }, code);
+        count++;
+      } catch {
+        /* ignore individual failures */
+      }
+    }
+    await reload();
+    toast.success(
+      lang === "pt"
+        ? `${count} link(s) de divulgação gerado(s).`
+        : `${count} promo link(s) generated.`,
+    );
   };
 
   const handleSaveBeat = async (e: React.FormEvent) => {
@@ -217,6 +268,9 @@ function AdminDashboardPage() {
       status: editingBeat.status || "published",
       payhipUrl: payhip || undefined,
       priceCents: Number.isFinite(price) && price > 0 ? price : undefined,
+      shortCode:
+        editingBeat.shortCode ||
+        generateShortCode(beatsList.map((b) => b.shortCode).filter(Boolean) as string[]),
     };
     setSaving(true);
     await persist(beat, editingBeat.id ? "Beat atualizado!" : "Novo beat cadastrado!");
@@ -359,28 +413,43 @@ function AdminDashboardPage() {
             <h2 className="font-display font-bold text-xl text-foreground">
               {lang === "pt" ? "Catálogo de Beats" : "Beats Catalog"}
             </h2>
-            <button
-              type="button"
-              onClick={() =>
-                openEditor({
-                  title: "",
-                  slug: "",
-                  genre: "Trap",
-                  vibe: "Dark",
-                  bpm: 140,
-                  musicalKey: "C min",
-                  durationSec: 180,
-                  tags: [],
-                  coverHue: 125,
-                  status: "published",
-                  featured: false,
-                })
-              }
-              className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-display font-bold text-xs hover:scale-105 active:scale-95 transition-all shadow-md flex items-center gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{lang === "pt" ? "Adicionar Beat" : "Add New Beat"}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleGenerateAllLinks}
+                className="px-4 py-2 rounded-xl bg-surface hover:bg-muted border border-border text-foreground font-display font-bold text-xs transition-all flex items-center gap-2"
+                title={
+                  lang === "pt"
+                    ? "Gerar links curtos para todos os beats publicados"
+                    : "Generate short links for every published beat"
+                }
+              >
+                <Link2 className="w-4 h-4" />
+                <span>{lang === "pt" ? "Gerar links" : "Generate links"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  openEditor({
+                    title: "",
+                    slug: "",
+                    genre: "Trap",
+                    vibe: "Dark",
+                    bpm: 140,
+                    musicalKey: "C min",
+                    durationSec: 180,
+                    tags: [],
+                    coverHue: 125,
+                    status: "published",
+                    featured: false,
+                  })
+                }
+                className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-display font-bold text-xs hover:scale-105 active:scale-95 transition-all shadow-md flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{lang === "pt" ? "Adicionar Beat" : "Add New Beat"}</span>
+              </button>
+            </div>
           </div>
 
           <div className="space-y-3">
@@ -424,12 +493,30 @@ function AdminDashboardPage() {
                       <span>•</span>
                       <span>{beat.musicalKey || "—"}</span>
                       <span>•</span>
-                      <span className="font-mono">/beat/{beat.slug}</span>
+                      <span className="font-mono">/p/{beat.slug}</span>
+                      {beat.shortCode && (
+                        <>
+                          <span>•</span>
+                          <span className="font-mono text-primary/80">/s/{beat.shortCode}</span>
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 self-end sm:self-auto shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleCopyLink(beat)}
+                    className="p-2 rounded-lg bg-surface hover:bg-muted border border-border text-muted-foreground hover:text-foreground transition-colors"
+                    title={lang === "pt" ? "Copiar link de divulgação" : "Copy promo link"}
+                  >
+                    {copiedId === beat.id ? (
+                      <Check className="w-4 h-4 text-primary" />
+                    ) : (
+                      <Link2 className="w-4 h-4" />
+                    )}
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleToggleFeatured(beat.id)}
@@ -597,6 +684,89 @@ function AdminDashboardPage() {
                   placeholder="https://payhip.com/b/XXXX"
                   className="w-full px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none font-mono"
                 />
+              </div>
+
+              <div className="p-4 rounded-xl bg-surface/50 border border-border/80 space-y-3">
+                <span className="font-semibold text-foreground flex items-center gap-1.5">
+                  <Link2 className="w-4 h-4 text-primary" />
+                  {lang === "pt" ? "Divulgação" : "Promotion"}
+                </span>
+
+                {editingBeat.slug ? (
+                  <>
+                    <div className="space-y-1">
+                      <label className="text-[11px] uppercase font-mono text-muted-foreground">
+                        {lang === "pt" ? "Página do produto" : "Product page"}
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          readOnly
+                          value={productUrl(editingBeat.slug)}
+                          onFocus={(e) => e.target.select()}
+                          className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none font-mono text-[11px]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void copyValue(productUrl(editingBeat.slug ?? ""), "prod")}
+                          className="shrink-0 px-3 py-2 rounded-lg bg-surface hover:bg-muted border border-border text-[11px] font-semibold text-foreground"
+                          title={lang === "pt" ? "Copiar" : "Copy"}
+                        >
+                          {copiedId === "prod" ? (
+                            <Check className="w-3.5 h-3.5 text-primary" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] uppercase font-mono text-muted-foreground">
+                        {lang === "pt" ? "Link curto" : "Short link"}
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          readOnly
+                          value={
+                            editingBeat.shortCode
+                              ? shortUrl(editingBeat.shortCode)
+                              : lang === "pt"
+                                ? "Gerado ao salvar"
+                                : "Generated on save"
+                          }
+                          onFocus={(e) => e.target.select()}
+                          className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none font-mono text-[11px]"
+                        />
+                        <button
+                          type="button"
+                          disabled={!editingBeat.shortCode}
+                          onClick={() =>
+                            void copyValue(shortUrl(editingBeat.shortCode ?? ""), "short")
+                          }
+                          className="shrink-0 px-3 py-2 rounded-lg bg-surface hover:bg-muted border border-border text-[11px] font-semibold text-foreground disabled:opacity-50"
+                          title={lang === "pt" ? "Copiar" : "Copy"}
+                        >
+                          {copiedId === "short" ? (
+                            <Check className="w-3.5 h-3.5 text-primary" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        {lang === "pt"
+                          ? "Um link curto é criado automaticamente ao salvar o beat."
+                          : "A short link is created automatically when you save the beat."}
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-[11px] text-muted-foreground">
+                    {lang === "pt"
+                      ? "Defina um slug para gerar os links de divulgação."
+                      : "Set a slug to generate the promo links."}
+                  </p>
+                )}
               </div>
 
               <div className="p-4 rounded-xl bg-surface/50 border border-border/80 space-y-3">
@@ -817,6 +987,18 @@ function AdminDashboardPage() {
                 ? "A prévia de áudio pode usar um link do YouTube. Os links de download continuam privados e servem apenas como referência interna."
                 : "The audio preview can use a YouTube link. Download links stay private and are kept as an internal reference only."}
             </p>
+
+            <div className="p-4 rounded-xl bg-black/40 border border-primary/20 space-y-2">
+              <div className="flex items-center gap-2 text-primary font-bold text-xs">
+                <Link2 className="w-4 h-4" />
+                <span>{lang === "pt" ? "Divulgação" : "Promotion"}</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                {lang === "pt"
+                  ? "Cada beat ganha uma página exclusiva (/p/slug) e um link curto (/s/codigo) criado automaticamente. Use o botão de link na lista de beats para copiar, ou abra a página do produto logado como admin para gerenciar o link curto."
+                  : "Every beat gets an exclusive page (/p/slug) and a short link (/s/code) created automatically. Use the link button in the beats list to copy one, or open the product page while logged in as admin to manage the short link."}
+              </p>
+            </div>
           </div>
         </div>
       )}

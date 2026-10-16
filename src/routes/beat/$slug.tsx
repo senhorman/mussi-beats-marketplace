@@ -220,6 +220,15 @@ function BeatDetailPage() {
               <span>{t("beat.share")}</span>
             </button>
 
+            <Link
+              to="/p/$slug"
+              params={{ slug: beat.slug }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface hover:bg-muted text-xs font-bold text-foreground border border-border/80 transition-all hover:scale-102 active:scale-98"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-primary" />
+              <span>{lang === "pt" ? "Página de divulgação" : "Promo page"}</span>
+            </Link>
+
             {beat.payhipUrl ? (
               <a
                 href={beat.payhipUrl}
