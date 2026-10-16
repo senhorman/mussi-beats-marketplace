@@ -1,15 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { Share2, ArrowLeft, Zap, ExternalLink, Check, Copy, Link2, RefreshCw } from "lucide-react";
+import { Share2, ArrowLeft, Zap, ExternalLink } from "lucide-react";
 import { useCatalog, startingPrice } from "../../lib/catalog";
 import { usePlayer } from "../../lib/player";
 import { useI18n } from "../../lib/i18n";
 import { formatUSD } from "../../lib/money";
 import { BeatHeader } from "../../components/BeatHeader";
-import { isCurrentUserAdmin } from "../../lib/auth.functions";
-import { assignShortCode } from "../../lib/beats.functions";
-import { generateShortCode, productUrl, shortUrl } from "../../lib/shortlink";
+import { productUrl } from "../../lib/shortlink";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/p/$slug")({
@@ -21,21 +17,10 @@ function ProductPage() {
   const { data: catalog, isLoading } = useCatalog();
   const { current, playing, toggle } = usePlayer();
   const { t, lang } = useI18n();
-  const queryClient = useQueryClient();
-
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [copied, setCopied] = useState<string | null>(null);
-  const [generating, setGenerating] = useState(false);
 
   const beats = catalog?.beats ?? [];
   const licenses = catalog?.licenses ?? [];
   const beat = beats.find((b) => b.slug === slug);
-
-  useEffect(() => {
-    isCurrentUserAdmin()
-      .then(setIsAdmin)
-      .catch(() => setIsAdmin(false));
-  }, []);
 
   if (isLoading) {
     return (
@@ -63,23 +48,9 @@ function ProductPage() {
 
   const price = startingPrice(beat, licenses);
   const isCurrentPlaying = current?.id === beat.id && playing;
-  const prodUrl = productUrl(beat.slug);
-  const code = beat.shortCode;
-  const short = code ? shortUrl(code) : "";
-  const shareUrl = short || prodUrl;
-
-  const copy = async (value: string, key: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(key);
-      toast.success(t("beat.copied"));
-      setTimeout(() => setCopied((c) => (c === key ? null : c)), 1800);
-    } catch {
-      toast.error(t("beat.copyFail"));
-    }
-  };
 
   const handleShare = async () => {
+    const url = productUrl(beat.slug);
     if (navigator.share) {
       try {
         await navigator.share({
@@ -88,27 +59,18 @@ function ProductPage() {
             lang === "pt"
               ? `Ouça e licencie "${beat.title}" no Mussy`
               : `Listen and license "${beat.title}" on Mussy`,
-          url: shareUrl,
+          url,
         });
         return;
       } catch {
         /* user cancelled */
       }
     }
-    await copy(shareUrl, "share");
-  };
-
-  const handleGenerateLink = async () => {
-    setGenerating(true);
     try {
-      const newCode = generateShortCode(beats.map((b) => b.shortCode).filter(Boolean) as string[]);
-      await assignShortCode({ data: { ...beat, shortCode: newCode } });
-      await queryClient.invalidateQueries({ queryKey: ["catalog"] });
-      toast.success(lang === "pt" ? "Link curto criado!" : "Short link created!");
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("beat.copyFail"));
-    } finally {
-      setGenerating(false);
+      await navigator.clipboard.writeText(url);
+      toast.success(t("beat.copied"));
+    } catch {
+      toast.error(t("beat.copyFail"));
     }
   };
 
@@ -187,99 +149,6 @@ function ProductPage() {
           </div>
         }
       />
-
-      {isAdmin && !beat.demo && (
-        <div className="p-5 rounded-2xl bg-surface/40 border border-border/80 space-y-4 max-w-2xl">
-          <div className="flex items-center gap-2 text-primary font-bold text-xs">
-            <Link2 className="w-4 h-4" />
-            <span>{lang === "pt" ? "Divulgação" : "Promotion"}</span>
-          </div>
-
-          <LinkRow
-            label={lang === "pt" ? "Link curto" : "Short link"}
-            value={short}
-            placeholder={lang === "pt" ? "Ainda não gerado" : "Not generated yet"}
-            copied={copied === "short"}
-            onCopy={() => copy(short, "short")}
-            copyTitle={lang === "pt" ? "Copiar" : "Copy"}
-            checkTitle={lang === "pt" ? "Copiado" : "Copied"}
-          />
-
-          <LinkRow
-            label={lang === "pt" ? "Página do produto" : "Product page"}
-            value={prodUrl}
-            copied={copied === "prod"}
-            onCopy={() => copy(prodUrl, "prod")}
-            copyTitle={lang === "pt" ? "Copiar" : "Copy"}
-            checkTitle={lang === "pt" ? "Copiado" : "Copied"}
-          />
-
-          <button
-            type="button"
-            onClick={handleGenerateLink}
-            disabled={generating}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface hover:bg-muted border border-border text-[11px] font-semibold text-foreground transition-colors disabled:opacity-60"
-          >
-            <RefreshCw className={`w-3 h-3 ${generating ? "animate-spin" : ""}`} />
-            <span>
-              {code
-                ? lang === "pt"
-                  ? "Gerar novo link curto"
-                  : "Generate new short link"
-                : lang === "pt"
-                  ? "Gerar link curto"
-                  : "Generate short link"}
-            </span>
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function LinkRow({
-  label,
-  value,
-  placeholder,
-  copied,
-  onCopy,
-  copyTitle,
-  checkTitle,
-}: {
-  label: string;
-  value: string;
-  placeholder?: string;
-  copied: boolean;
-  onCopy: () => void;
-  copyTitle: string;
-  checkTitle: string;
-}) {
-  const hasValue = Boolean(value);
-  return (
-    <div className="space-y-1">
-      <span className="text-[10px] uppercase font-mono text-muted-foreground">{label}</span>
-      <div className="flex items-center gap-2">
-        <input
-          readOnly
-          value={hasValue ? value : (placeholder ?? "")}
-          onFocus={(e) => e.target.select()}
-          className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none font-mono text-[11px] truncate"
-        />
-        <button
-          type="button"
-          onClick={onCopy}
-          disabled={!hasValue}
-          className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface hover:bg-muted border border-border text-[11px] font-semibold text-foreground transition-colors disabled:opacity-50"
-          title={copied ? checkTitle : copyTitle}
-        >
-          {copied ? (
-            <Check className="w-3.5 h-3.5 text-primary" />
-          ) : (
-            <Copy className="w-3.5 h-3.5" />
-          )}
-          <span>{copied ? checkTitle : copyTitle}</span>
-        </button>
-      </div>
     </div>
   );
 }
