@@ -1,24 +1,22 @@
 ﻿import { Link } from "@tanstack/react-router";
-import { ShieldCheck, Zap, X, ExternalLink } from "lucide-react";
-import type { Beat, License } from "../lib/types";
+import { ShieldCheck, Zap, X, ExternalLink, Camera } from "lucide-react";
+import type { Beat } from "../lib/types";
 import { useI18n } from "../lib/i18n";
 import { formatUSD } from "../lib/money";
-import { priceFor, licensesFor } from "../lib/catalog";
 import { CoverArt } from "./CoverArt";
+
+const EXCLUSIVE_URL = "https://www.instagram.com/mussy.wav/";
 
 interface LicenseModalProps {
   beat: Beat | null;
-  licenses: License[];
   open: boolean;
   onClose: () => void;
 }
 
-export function LicenseModal({ beat, licenses, open, onClose }: LicenseModalProps) {
-  const { t, tl, lang } = useI18n();
+export function LicenseModal({ beat, open, onClose }: LicenseModalProps) {
+  const { t, lang } = useI18n();
 
   if (!open || !beat) return null;
-
-  const available = licensesFor(beat, licenses);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
@@ -106,40 +104,15 @@ export function LicenseModal({ beat, licenses, open, onClose }: LicenseModalProp
             </div>
           )}
 
-          <div className="space-y-3">
-            {available.map((lic) => {
-              const price = priceFor(beat, lic);
-
-              return (
-                <div key={lic.id} className="p-4 rounded-xl border border-border/80 bg-surface/40">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-display font-bold text-base text-foreground">
-                          {tl(lic.name)}
-                        </h3>
-                        {lic.exclusive && (
-                          <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                            {t("lic.exclusive")}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-muted-foreground">{tl(lic.summary)}</p>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <span className="font-display font-black text-xl text-primary">
-                        {formatUSD(price)}
-                      </span>
-                      <span className="block text-[10px] text-muted-foreground uppercase font-mono">
-                        USD
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <a
+            href={EXCLUSIVE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 w-full p-4 rounded-xl bg-foreground text-background hover:opacity-90 transition-opacity font-display font-bold"
+          >
+            <Camera className="w-4 h-4" />
+            <span>{lang === "pt" ? "Comprar Exclusivo" : "Buy Exclusive"}</span>
+          </a>
         </div>
 
         <div className="p-4 border-t border-border/80 bg-surface/30 flex items-center justify-between text-xs text-muted-foreground">

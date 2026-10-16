@@ -639,6 +639,19 @@ function AdminDashboardPage() {
                     className="w-full px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none"
                   />
                 </div>
+
+                <div className="space-y-1">
+                  <label className="font-semibold text-foreground">
+                    {lang === "pt" ? "Tom (nota harmônica)" : "Key (musical note)"}
+                  </label>
+                  <input
+                    type="text"
+                    value={editingBeat.musicalKey || ""}
+                    onChange={(e) => setEditingBeat({ ...editingBeat, musicalKey: e.target.value })}
+                    placeholder="C min"
+                    className="w-full px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

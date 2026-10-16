@@ -273,7 +273,6 @@ function IndexPage() {
 
       <LicenseModal
         beat={selectedBeatForLicenses}
-        licenses={licenses}
         open={Boolean(selectedBeatForLicenses)}
         onClose={() => setSelectedBeatForLicenses(null)}
       />

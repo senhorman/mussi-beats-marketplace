@@ -132,15 +132,6 @@ export function BeatRow({ beat, licenses, onOpenLicenses }: BeatRowProps) {
           {formatDuration(beat.durationSec)}
         </span>
 
-        <div className="text-right">
-          <span className="block text-[10px] text-muted-foreground uppercase font-mono">
-            {t("beat.from")}
-          </span>
-          <span className="font-display font-bold text-sm sm:text-base text-foreground">
-            {Number.isFinite(minPrice) ? formatUSD(minPrice) : "--"}
-          </span>
-        </div>
-
         <button
           type="button"
           onClick={handleShare}
@@ -157,7 +148,9 @@ export function BeatRow({ beat, licenses, onOpenLicenses }: BeatRowProps) {
           className="px-3 sm:px-4 py-2 rounded-lg text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-102 active:scale-98 transition-all shadow-sm flex items-center gap-1.5"
         >
           <ShoppingBag className="w-3.5 h-3.5" />
-          <span>{t("beat.licenses")}</span>
+          <span className="tabular-nums">
+            {Number.isFinite(minPrice) ? formatUSD(minPrice) : t("beat.licenses")}
+          </span>
         </button>
       </div>
     </div>
