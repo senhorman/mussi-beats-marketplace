@@ -67,8 +67,8 @@ export function BeatRow({ beat, licenses, onOpenLicenses }: BeatRowProps) {
             onClick={() => toggle(beat)}
             className={`absolute inset-0 rounded-lg flex items-center justify-center transition-all ${
               isCurrentPlaying
-                ? "bg-primary text-primary-foreground opacity-100"
-                : "bg-black/50 text-white opacity-0 group-hover/cover:opacity-100 hover:scale-105 active:scale-95"
+                ? "bg-primary text-primary-foreground"
+                : "bg-black/50 text-white hover:scale-105 active:scale-95"
             }`}
             aria-label={
               isCurrentPlaying
@@ -85,11 +85,11 @@ export function BeatRow({ beat, licenses, onOpenLicenses }: BeatRowProps) {
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Link
               to="/beat/$slug"
               params={{ slug: beat.slug }}
-              className="font-display font-bold text-sm sm:text-base text-foreground truncate hover:text-primary transition-colors"
+              className="font-display font-bold text-sm sm:text-base text-foreground break-words hover:text-primary transition-colors"
             >
               {beat.title}
             </Link>
@@ -145,7 +145,7 @@ export function BeatRow({ beat, licenses, onOpenLicenses }: BeatRowProps) {
         <button
           type="button"
           onClick={() => onOpenLicenses(beat)}
-          className="px-3 sm:px-4 py-2 rounded-lg text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-102 active:scale-98 transition-all shadow-sm flex items-center gap-1.5"
+          className="px-3 sm:px-4 py-2 rounded-lg text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-102 active:scale-98 transition-all flex items-center gap-1.5"
         >
           <ShoppingBag className="w-3.5 h-3.5" />
           <span className="tabular-nums">

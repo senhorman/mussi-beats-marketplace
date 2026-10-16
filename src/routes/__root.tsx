@@ -30,7 +30,7 @@ function NotFoundComponent() {
         <div>
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground hover:scale-105 active:scale-95 transition-all shadow-md"
+            className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-xs font-bold text-primary-foreground hover:scale-105 active:scale-95 transition-all"
           >
             Back to beats
           </Link>

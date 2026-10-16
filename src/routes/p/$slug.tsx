@@ -63,7 +63,7 @@ function ProductPage() {
         <p className="text-sm text-muted-foreground">{t("beat.notFoundBody")}</p>
         <Link
           to="/"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-md hover:bg-primary/90"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t("beat.back")}</span>
@@ -157,7 +157,7 @@ function ProductPage() {
                 : t("beat.play", { title: beat.title })
             }
           >
-            <div className="w-16 h-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-transform">
+            <div className="w-16 h-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
               {isCurrentPlaying ? (
                 <Pause className="w-7 h-7 fill-current" />
               ) : (
@@ -257,7 +257,7 @@ function ProductPage() {
                 href={beat.payhipUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold shadow-md hover:scale-102 active:scale-98 transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:scale-102 active:scale-98 transition-all"
               >
                 <Zap className="w-4 h-4 fill-current" />
                 <span>{lang === "pt" ? "Comprar via Payhip" : "Buy on Payhip"}</span>

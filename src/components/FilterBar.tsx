@@ -222,7 +222,7 @@ export function FilterBar({
                 }
                 className={`text-xs px-2.5 py-1 rounded-full font-mono transition-colors ${
                   isSelected
-                    ? "bg-primary text-primary-foreground font-bold shadow-sm"
+                    ? "bg-primary text-primary-foreground font-bold"
                     : "bg-surface border border-border/60 text-muted-foreground hover:text-foreground hover:bg-surface/90"
                 }`}
               >

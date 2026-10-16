@@ -65,7 +65,7 @@ export function Header() {
               onClick={() => setLang("en")}
               className={`px-2.5 py-1 rounded-full transition-all ${
                 lang === "en"
-                  ? "bg-primary text-primary-foreground font-bold shadow-sm"
+                  ? "bg-primary text-primary-foreground font-bold"
                   : "text-muted-foreground hover:text-foreground"
               }`}
               title="English"
@@ -77,7 +77,7 @@ export function Header() {
               onClick={() => setLang("pt")}
               className={`px-2.5 py-1 rounded-full transition-all ${
                 lang === "pt"
-                  ? "bg-primary text-primary-foreground font-bold shadow-sm"
+                  ? "bg-primary text-primary-foreground font-bold"
                   : "text-muted-foreground hover:text-foreground"
               }`}
               title="Português do Brasil"

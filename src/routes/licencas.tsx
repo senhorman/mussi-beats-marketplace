@@ -119,7 +119,7 @@ function LicensesPage() {
             <div className="pt-4 border-t border-border/40">
               <Link
                 to="/"
-                className="w-full py-2.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:scale-102 active:scale-98 transition-all shadow-md flex items-center justify-center gap-2"
+                className="w-full py-2.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:scale-102 active:scale-98 transition-all flex items-center justify-center gap-2"
               >
                 <span>
                   {lang === "pt" ? "Ver beats com esta licença" : "Browse beats for this license"}

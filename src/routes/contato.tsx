@@ -102,7 +102,7 @@ function ContactPage() {
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-display font-bold text-sm hover:scale-102 active:scale-98 transition-all shadow-md flex items-center justify-center gap-2"
+              className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-display font-bold text-sm hover:scale-102 active:scale-98 transition-all flex items-center justify-center gap-2"
             >
               <Send className="w-4 h-4" />
               <span>{lang === "pt" ? "Enviar mensagem" : "Send message"}</span>

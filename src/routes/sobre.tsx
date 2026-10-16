@@ -77,7 +77,7 @@ function AboutPage() {
 
         <Link
           to="/contato"
-          className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-display font-bold text-xs hover:scale-105 active:scale-95 transition-all shadow-md shrink-0"
+          className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-display font-bold text-xs hover:scale-105 active:scale-95 transition-all shrink-0"
         >
           {t("legal.contact")}
         </Link>

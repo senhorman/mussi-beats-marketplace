@@ -323,7 +323,7 @@ function AdminDashboardPage() {
           onClick={() => setActiveTab("summary")}
           className={`px-4 py-2 rounded-xl transition-all ${
             activeTab === "summary"
-              ? "bg-primary text-primary-foreground shadow"
+              ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:text-foreground bg-surface/40 hover:bg-surface"
           }`}
         >
@@ -334,7 +334,7 @@ function AdminDashboardPage() {
           onClick={() => setActiveTab("beats")}
           className={`px-4 py-2 rounded-xl transition-all ${
             activeTab === "beats"
-              ? "bg-primary text-primary-foreground shadow"
+              ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:text-foreground bg-surface/40 hover:bg-surface"
           }`}
         >
@@ -345,7 +345,7 @@ function AdminDashboardPage() {
           onClick={() => setActiveTab("licenses")}
           className={`px-4 py-2 rounded-xl transition-all ${
             activeTab === "licenses"
-              ? "bg-primary text-primary-foreground shadow"
+              ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:text-foreground bg-surface/40 hover:bg-surface"
           }`}
         >
@@ -356,7 +356,7 @@ function AdminDashboardPage() {
           onClick={() => setActiveTab("setup")}
           className={`px-4 py-2 rounded-xl transition-all ${
             activeTab === "setup"
-              ? "bg-primary text-primary-foreground shadow"
+              ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:text-foreground bg-surface/40 hover:bg-surface"
           }`}
         >
@@ -436,7 +436,7 @@ function AdminDashboardPage() {
                     featured: false,
                   })
                 }
-                className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-display font-bold text-xs hover:scale-105 active:scale-95 transition-all shadow-md flex items-center gap-2"
+                className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-display font-bold text-xs hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
                 <span>{lang === "pt" ? "Adicionar Beat" : "Add New Beat"}</span>
@@ -892,7 +892,7 @@ function AdminDashboardPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-xl bg-primary text-primary-foreground font-bold shadow hover:bg-primary/90 disabled:opacity-60"
+                  className="px-5 py-2 rounded-xl bg-primary text-primary-foreground font-bold hover:bg-primary/90 disabled:opacity-60"
                 >
                   {saving ? "Salvando…" : "Salvar Beat"}
                 </button>

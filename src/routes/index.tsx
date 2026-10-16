@@ -129,7 +129,7 @@ function IndexPage() {
             <button
               type="button"
               onClick={scrollToCatalog}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-primary text-primary-foreground font-display font-bold text-sm hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary/20"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-primary text-primary-foreground font-display font-bold text-sm hover:scale-105 active:scale-95 transition-all"
             >
               <Music2 className="w-4 h-4 fill-current" />
               <span>{t("hero.cta")}</span>
@@ -255,7 +255,7 @@ function IndexPage() {
                       selectedTag: "",
                     })
                   }
-                  className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow hover:bg-primary/90"
+                  className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90"
                 >
                   {t("f.clear")}
                 </button>
