@@ -228,7 +228,7 @@ function IndexPage() {
           <div
             className="relative mx-auto w-72 h-72 sm:w-96 sm:h-96"
             style={{
-              transform: `translateY(${frame === 0 ? "-1%" : "1%"})`,
+              transform: `translateY(${frame === 0 ? "-2%" : "2%"})`,
               transition: `transform ${SWAP_MS}ms ease-in-out`,
               willChange: "transform",
             }}
