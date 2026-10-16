@@ -260,10 +260,10 @@ function IndexPage() {
             href="https://www.instagram.com/mussy.wav/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:opacity-80 transition-opacity"
+            className="inline-flex items-center gap-2 py-1 text-base font-semibold text-primary hover:opacity-80 transition-opacity"
           >
             <svg
-              className="w-4 h-4 text-white"
+              className="w-5 h-5 text-white"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
