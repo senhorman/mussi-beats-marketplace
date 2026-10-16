@@ -42,7 +42,7 @@ export interface Beat {
   releasedAt: string;
   featured: boolean;
   status: BeatStatus;
-  coverUrl?: string;
+  coverUrl?: string | undefined;
   coverHue: number;
   /** Direct audio preview URL (mp3). Used when there is no YouTube source. */
   previewUrl?: string;
@@ -58,9 +58,9 @@ export interface Beat {
   downloads?: Partial<Record<FileKind, string>>;
   notes?: string;
   /** Payhip product link used for direct purchase. */
-  payhipUrl?: string;
+  payhipUrl?: string | undefined;
   /** Main price shown for this beat (cents, USD). */
-  priceCents?: number;
+  priceCents?: number | undefined;
 }
 
 export interface StoreSettings {
