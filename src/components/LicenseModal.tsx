@@ -84,6 +84,33 @@ export function LicenseModal({ beat, licenses, open, onClose }: LicenseModalProp
             </p>
           </div>
 
+          {beat.payhipUrl && (
+            <a
+              href={beat.payhipUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between gap-3 p-4 rounded-xl border border-primary/50 bg-primary/10 hover:bg-primary/15 transition-colors"
+            >
+              <div>
+                <span className="block font-display font-bold text-foreground">
+                  {lang === "pt" ? "Comprar via Payhip" : "Buy on Payhip"}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {lang === "pt" ? "Pagamento e download seguros pelo Payhip" : "Secure payment and download on Payhip"}
+                </span>
+              </div>
+              <span className="flex items-center gap-2">
+                {beat.priceCents ? (
+                  <span className="font-display font-black text-xl text-primary">{formatUSD(beat.priceCents)}</span>
+                ) : null}
+                <span className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-primary-foreground flex items-center gap-1">
+                  <Zap className="w-3 h-3 fill-current" />
+                  {lang === "pt" ? "Comprar" : "Buy"}
+                </span>
+              </span>
+            </a>
+          )}
+
           <div className="space-y-3">
             {available.map((lic) => {
               const price = priceFor(beat, lic);

@@ -18,15 +18,33 @@ import {
   Download,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCatalog, savePublishedCatalog } from "../../lib/catalog";
+import { useCatalog } from "../../lib/catalog";
 import { useI18n } from "../../lib/i18n";
 import { formatUSD } from "../../lib/money";
 import { CoverArt } from "../../components/CoverArt";
 import type { Beat, FileKind, License } from "../../lib/types";
 import { parseYoutubeId } from "../../lib/youtube";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  deleteBeat,
+  fetchAllBeatsAdmin,
+  imageFileToDataUrl,
+  isCurrentUserAdmin,
+  saveBeat,
+} from "../../lib/beats-db";
 
 export const Route = createFileRoute("/admin/")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Admin — Mussy" },
+      { name: "description", content: "Manage beats, prices and Payhip links for the Mussy store." },
+      { property: "og:title", content: "Admin — Mussy" },
+      { property: "og:description", content: "Manage beats, prices and Payhip links for the Mussy store." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
   component: AdminDashboardPage,
 });
 
@@ -35,51 +53,52 @@ function AdminDashboardPage() {
   const { t, tl, lang } = useI18n();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState<"summary" | "beats" | "licenses" | "orders" | "setup">("summary");
+  const [activeTab, setActiveTab] = useState<"summary" | "beats" | "licenses" | "orders" | "setup">("beats");
   const [beatsList, setBeatsList] = useState<Beat[]>([]);
   const [licensesList, setLicensesList] = useState<License[]>([]);
-  const [ordersList, setOrdersList] = useState<any[]>([]);
+  const [ordersList] = useState<any[]>([]);
   const [editingBeat, setEditingBeat] = useState<Partial<Beat> | null>(null);
+  const [tagsText, setTagsText] = useState("");
+  const [priceText, setPriceText] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [ready, setReady] = useState(false);
   const queryClient = useQueryClient();
 
-  const handlePublish = () => {
-    savePublishedCatalog({ beats: beatsList, licenses: licensesList });
+  const reload = async () => {
+    try {
+      setBeatsList(await fetchAllBeatsAdmin());
+    } catch (e: any) {
+      toast.error(e?.message ?? "Erro ao carregar beats");
+    }
     queryClient.invalidateQueries({ queryKey: ["catalog"] });
-    toast.success(
-      lang === "pt"
-        ? "Catálogo publicado nesta loja (neste navegador)."
-        : "Catalog published to this store (this browser).",
-    );
   };
 
-  const handleExportJson = () => {
-    const data = JSON.stringify({ beats: beatsList, licenses: licensesList }, null, 2);
-    const blob = new Blob([data], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "mussi-catalog.json";
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success(lang === "pt" ? "Catálogo exportado." : "Catalog exported.");
+  const persist = async (beat: Beat, msg: string) => {
+    try {
+      await saveBeat(beat);
+      toast.success(msg);
+      await reload();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Erro ao salvar");
+    }
   };
 
-  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const openEditor = (b: Partial<Beat>) => {
+    setEditingBeat(b);
+    setTagsText((b.tags ?? []).join(", "));
+    setPriceText(b.priceCents ? (b.priceCents / 100).toFixed(2) : "");
+  };
+
+  const handleCoverFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result)) as { beats?: Beat[]; licenses?: License[] };
-        if (Array.isArray(parsed.beats)) setBeatsList(parsed.beats);
-        if (Array.isArray(parsed.licenses)) setLicensesList(parsed.licenses);
-        toast.success(lang === "pt" ? "Catálogo importado." : "Catalog imported.");
-      } catch {
-        toast.error(lang === "pt" ? "JSON inválido." : "Invalid JSON.");
-      }
-    };
-    reader.readAsText(file);
     e.target.value = "";
+    if (!file) return;
+    try {
+      const dataUrl = await imageFileToDataUrl(file);
+      setEditingBeat((prev) => (prev ? { ...prev, coverUrl: dataUrl } : prev));
+    } catch {
+      toast.error(lang === "pt" ? "Imagem inválida." : "Invalid image.");
+    }
   };
 
   const setDownloadLink = (kind: FileKind, value: string) => {
@@ -87,46 +106,25 @@ function AdminDashboardPage() {
   };
 
   useEffect(() => {
-    const auth = localStorage.getItem("mussi_admin_auth");
-    if (!auth) {
-      navigate({ to: "/admin/login" });
-      return;
-    }
-
-    if (catalog) {
-      setBeatsList(catalog.beats);
-      setLicensesList(catalog.licenses);
-    }
-
-    try {
-      const stored = JSON.parse(localStorage.getItem("mussi_orders") ?? "{}");
-      const list = Object.values(stored);
-      if (list.length > 0) {
-        setOrdersList(list);
-      } else {
-        setOrdersList([
-          {
-            id: "ord_demo_9821",
-            buyerName: "Marcus Miller",
-            buyerEmail: "marcus@beatbuyer.com",
-            createdAt: new Date().toISOString(),
-            status: "paid",
-            totalCents: 4900,
-            items: [
-              { beatTitle: "Late Night Mercury", licenseName: "WAV Lease", priceCents: 4900 },
-            ],
-          },
-        ]);
+    (async () => {
+      if (!(await isCurrentUserAdmin())) {
+        navigate({ to: "/admin/login" });
+        return;
       }
-    } catch {
-      //
-    }
-  }, [catalog, navigate]);
+      setReady(true);
+      await reload();
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("mussi_admin_auth");
+  useEffect(() => {
+    if (catalog) setLicensesList(catalog.licenses);
+  }, [catalog]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     toast.info(lang === "pt" ? "Sessão encerrada." : "Logged out.");
-    navigate({ to: "/admin/login" });
+    navigate({ to: "/admin/login", replace: true });
   };
 
   const publishedCount = beatsList.filter((b) => b.status === "published").length;
@@ -136,89 +134,89 @@ function AdminDashboardPage() {
     .reduce((sum, o) => sum + (o.totalCents || 0), 0);
 
   const handleTogglePublish = (beatId: string) => {
-    setBeatsList((prev) =>
-      prev.map((b) => {
-        if (b.id === beatId) {
-          const nextStatus = b.status === "published" ? "draft" : "published";
-          toast.success(`Beat ${nextStatus === "published" ? "publicado" : "despublicado"}!`);
-          return { ...b, status: nextStatus };
-        }
-        return b;
-      })
-    );
+    const b = beatsList.find((x) => x.id === beatId);
+    if (!b) return;
+    const status = b.status === "published" ? "draft" : "published";
+    persist({ ...b, status }, status === "published" ? "Beat publicado!" : "Beat despublicado.");
   };
 
   const handleToggleFeatured = (beatId: string) => {
-    setBeatsList((prev) =>
-      prev.map((b) => {
-        if (b.id === beatId) {
-          toast.success(b.featured ? "Destaque removido" : "Beat adicionado aos destaques!");
-          return { ...b, featured: !b.featured };
-        }
-        return b;
-      })
-    );
+    const b = beatsList.find((x) => x.id === beatId);
+    if (!b) return;
+    persist({ ...b, featured: !b.featured }, b.featured ? "Destaque removido" : "Beat em destaque!");
   };
 
   const handleDuplicateBeat = (beat: Beat) => {
-    const copy: Beat = {
-      ...beat,
-      id: `beat_${Date.now()}`,
-      slug: `${beat.slug}-copy`,
-      title: `${beat.title} (Copy)`,
-      status: "draft",
-      featured: false,
-    };
-    setBeatsList((prev) => [copy, ...prev]);
-    toast.success("Beat duplicado como rascunho!");
+    persist(
+      {
+        ...beat,
+        id: `beat_${Date.now()}`,
+        slug: `${beat.slug}-copy`,
+        title: `${beat.title} (Copy)`,
+        status: "draft",
+        featured: false,
+      },
+      "Beat duplicado como rascunho!",
+    );
   };
 
-  const handleDeleteBeat = (beatId: string) => {
-    if (window.confirm("Tem certeza que deseja excluir este beat?")) {
-      setBeatsList((prev) => prev.filter((b) => b.id !== beatId));
+  const handleDeleteBeat = async (beatId: string) => {
+    if (!window.confirm("Tem certeza que deseja excluir este beat?")) return;
+    try {
+      await deleteBeat(beatId);
       toast.success("Beat removido.");
+      await reload();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Erro ao excluir");
     }
   };
 
-  const handleSaveBeat = (e: React.FormEvent) => {
+  const handleSaveBeat = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingBeat) return;
     if (!editingBeat.title || !editingBeat.slug) {
       toast.error("Informe título e slug.");
       return;
     }
-
-    if (editingBeat.id) {
-      setBeatsList((prev) =>
-        prev.map((b) => (b.id === editingBeat.id ? ({ ...b, ...editingBeat } as Beat) : b))
-      );
-      toast.success("Beat atualizado com sucesso!");
-    } else {
-      const newBeat: Beat = {
-        id: `beat_${Date.now()}`,
-        title: editingBeat.title,
-        slug: editingBeat.slug.toLowerCase().replace(/\s+/g, "-"),
-        description: editingBeat.description || { en: "Original instrumental by Mussy.", pt: "Beat autoral por Mussy." },
-        genre: editingBeat.genre || "Trap",
-        vibe: editingBeat.vibe || "Dark",
-        tags: editingBeat.tags || ["trap", "hard"],
-        bpm: editingBeat.bpm || 140,
-        musicalKey: editingBeat.musicalKey || "C min",
-        durationSec: editingBeat.durationSec || 180,
-        releasedAt: new Date().toISOString(),
-        featured: Boolean(editingBeat.featured),
-        status: editingBeat.status || "published",
-        coverHue: editingBeat.coverHue || 125,
-        popularity: 50,
-        ...(editingBeat.previewUrl ? { previewUrl: editingBeat.previewUrl } : {}),
-        ...(editingBeat.youtubeId ? { youtubeId: editingBeat.youtubeId } : {}),
-        ...(editingBeat.downloads ? { downloads: editingBeat.downloads } : {}),
-      };
-      setBeatsList((prev) => [newBeat, ...prev]);
-      toast.success("Novo beat cadastrado com sucesso!");
+    const payhip = (editingBeat.payhipUrl ?? "").trim();
+    if (payhip && !/^https:\/\/(www\.)?payhip\.com\//i.test(payhip)) {
+      toast.error("O link do Payhip deve começar com https://payhip.com/");
+      return;
     }
+    const price = Math.round(parseFloat(priceText.replace(",", ".")) * 100);
+    const tags = tagsText
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean)
+      .slice(0, 12);
+    const beat: Beat = {
+      description: { en: "Original instrumental by Mussy.", pt: "Beat autoral por Mussy." },
+      genre: "Trap",
+      vibe: "Dark",
+      bpm: 140,
+      durationSec: 180,
+      releasedAt: new Date().toISOString(),
+      coverHue: 125,
+      popularity: 50,
+      ...(editingBeat as Beat),
+      id: editingBeat.id ?? `beat_${Date.now()}`,
+      slug: editingBeat.slug.toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-"),
+      title: editingBeat.title.trim(),
+      tags,
+      featured: Boolean(editingBeat.featured),
+      status: editingBeat.status || "published",
+      payhipUrl: payhip || undefined,
+      priceCents: Number.isFinite(price) && price > 0 ? price : undefined,
+    };
+    setSaving(true);
+    await persist(beat, editingBeat.id ? "Beat atualizado!" : "Novo beat cadastrado!");
+    setSaving(false);
     setEditingBeat(null);
   };
+
+  if (!ready) {
+    return <div className="p-12 text-center text-sm text-muted-foreground">Carregando…</div>;
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -242,28 +240,6 @@ function AdminDashboardPage() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={handlePublish}
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-primary text-primary-foreground flex items-center gap-1.5 transition-colors hover:bg-primary/90"
-            title={lang === "pt" ? "Publicar catálogo na loja" : "Publish catalog to store"}
-          >
-            <Save className="w-3.5 h-3.5" />
-            <span>{lang === "pt" ? "Publicar" : "Publish"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleExportJson}
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface hover:bg-muted text-foreground border border-border flex items-center gap-1.5 transition-colors"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>JSON</span>
-          </button>
-          <label className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface hover:bg-muted text-foreground border border-border flex items-center gap-1.5 transition-colors cursor-pointer">
-            <Upload className="w-3.5 h-3.5" />
-            <span>{lang === "pt" ? "Importar" : "Import"}</span>
-            <input type="file" accept="application/json" className="hidden" onChange={handleImportJson} />
-          </label>
           <Link
             to="/"
             className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface hover:bg-muted text-foreground border border-border flex items-center gap-1.5 transition-colors"
@@ -383,7 +359,7 @@ function AdminDashboardPage() {
             <button
               type="button"
               onClick={() =>
-                setEditingBeat({
+                openEditor({
                   title: "",
                   slug: "",
                   genre: "Trap",
@@ -391,7 +367,7 @@ function AdminDashboardPage() {
                   bpm: 140,
                   musicalKey: "C min",
                   durationSec: 180,
-                  tags: ["trap", "hard"],
+                  tags: [],
                   coverHue: 125,
                   status: "published",
                   featured: false,
@@ -481,7 +457,7 @@ function AdminDashboardPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setEditingBeat(beat)}
+                    onClick={() => openEditor(beat)}
                     className="p-2 rounded-lg bg-surface hover:bg-muted border border-border text-muted-foreground hover:text-foreground transition-colors"
                     title="Editar"
                   >
@@ -571,30 +547,69 @@ function AdminDashboardPage() {
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="font-semibold text-foreground">Preço (USD)</label>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={priceText}
+                    onChange={(e) => setPriceText(e.target.value)}
+                    placeholder="29.99"
+                    className="w-full px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-semibold text-foreground">Tags (separadas por vírgula)</label>
+                  <input
+                    type="text"
+                    value={tagsText}
+                    onChange={(e) => setTagsText(e.target.value)}
+                    placeholder="trap, dark, drake type beat"
+                    className="w-full px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-semibold text-foreground">Link do Payhip (compra)</label>
+                <input
+                  type="url"
+                  value={editingBeat.payhipUrl || ""}
+                  onChange={(e) => setEditingBeat({ ...editingBeat, payhipUrl: e.target.value })}
+                  placeholder="https://payhip.com/b/XXXX"
+                  className="w-full px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none font-mono"
+                />
+              </div>
+
               <div className="p-4 rounded-xl bg-surface/50 border border-border/80 space-y-3">
-                <span className="font-semibold text-foreground block">
-                  Arte da Capa (Matiz / Hue)
-                </span>
+                <span className="font-semibold text-foreground block">Foto da capa</span>
                 <div className="flex items-center gap-4">
                   <CoverArt
                     title={editingBeat.title || "Beat"}
                     hue={editingBeat.coverHue || 125}
                     coverUrl={editingBeat.coverUrl}
                     size="md"
-                    className="w-14 h-14 rounded-lg shrink-0"
+                    className="w-20 h-20 rounded-lg shrink-0"
                   />
-                  <div className="flex-1 space-y-1">
-                    <label className="text-[11px] text-muted-foreground block">
-                      Matiz de Cor (Hue): {editingBeat.coverHue || 125}
+                  <div className="flex-1 space-y-2">
+                    <label className="inline-flex px-3 py-2 rounded-lg bg-primary text-primary-foreground font-bold cursor-pointer items-center gap-1.5">
+                      <Upload className="w-3.5 h-3.5" />
+                      Enviar foto
+                      <input type="file" accept="image/*" className="hidden" onChange={handleCoverFile} />
                     </label>
-                    <input
-                      type="range"
-                      min={0}
-                      max={360}
-                      value={editingBeat.coverHue || 125}
-                      onChange={(e) => setEditingBeat({ ...editingBeat, coverHue: Number(e.target.value) })}
-                      className="w-full h-1.5 bg-muted rounded appearance-none cursor-pointer accent-primary"
-                    />
+                    {editingBeat.coverUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingBeat({ ...editingBeat, coverUrl: undefined })}
+                        className="ml-2 text-muted-foreground hover:text-destructive underline"
+                      >
+                        Remover foto
+                      </button>
+                    )}
+                    <p className="text-[11px] text-muted-foreground">
+                      Sem foto, uma capa colorida é gerada automaticamente.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -695,9 +710,10 @@ function AdminDashboardPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-primary text-primary-foreground font-bold shadow hover:bg-primary/90"
+                  disabled={saving}
+                  className="px-5 py-2 rounded-xl bg-primary text-primary-foreground font-bold shadow hover:bg-primary/90 disabled:opacity-60"
                 >
-                  Salvar Beat
+                  {saving ? "Salvando…" : "Salvar Beat"}
                 </button>
               </div>
             </form>
@@ -787,26 +803,8 @@ function AdminDashboardPage() {
             </h2>
 
             <p className="text-xs text-muted-foreground leading-relaxed">
-              O projeto foi desenvolvido 100% sem Supabase e com suporte total ao Firebase (Authentication, Firestore, Cloud Storage e Cloud Functions).
-              Para ativar o banco de dados e autenticação reais, configure as variáveis de ambiente abaixo no seu arquivo <code>.env</code> ou painel de hospedagem:
-            </p>
-
-            <div className="p-4 rounded-xl bg-black/60 border border-white/5 font-mono text-xs text-primary/90 space-y-1 select-all">
-              <p>VITE_FIREBASE_API_KEY=seu_api_key</p>
-              <p>VITE_FIREBASE_AUTH_DOMAIN=seu_projeto.firebaseapp.com</p>
-              <p>VITE_FIREBASE_PROJECT_ID=seu_projeto_id</p>
-              <p>VITE_FIREBASE_STORAGE_BUCKET=seu_projeto.appspot.com</p>
-              <p>VITE_FIREBASE_APP_ID=seu_app_id</p>
-              <p>VITE_PAYPAL_CLIENT_ID=client_id_publico</p>
-              <p>PAYPAL_CLIENT_ID=client_id</p>
-              <p>PAYPAL_CLIENT_SECRET=client_secret</p>
-              <p>PAYPAL_ENV=sandbox</p>
-            </div>
-
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {lang === "pt"
-                ? "O PayPal usa as variáveis acima: VITE_PAYPAL_CLIENT_ID (público, renderiza o botão) e PAYPAL_CLIENT_ID/SECRET/ENV (servidor, criam e capturam o pedido). Use PAYPAL_ENV=sandbox para testes e =live para produção. Os links de download de cada beat são informados no cadastro do beat e só aparecem após o pagamento."
-                : "PayPal uses the variables above: VITE_PAYPAL_CLIENT_ID (public, renders the button) and PAYPAL_CLIENT_ID/SECRET/ENV (server, create and capture the order). Use PAYPAL_ENV=sandbox for testing and =live for production. Each beat's download links are set in the beat form and only appear after payment."}
+              Os beats ficam salvos no banco de dados da loja e aparecem para todos os visitantes assim que publicados.
+              Para vender, cole o link do produto Payhip em cada beat — o Payhip cuida do pagamento e da entrega dos arquivos.
             </p>
           </div>
         </div>

@@ -57,6 +57,10 @@ export interface Beat {
   /** Owner-provided download URLs (Drive/Dropbox/etc). Revealed only after payment. */
   downloads?: Partial<Record<FileKind, string>>;
   notes?: string;
+  /** Payhip product link used for direct purchase. */
+  payhipUrl?: string;
+  /** Main price shown for this beat (cents, USD). */
+  priceCents?: number;
 }
 
 export interface StoreSettings {
