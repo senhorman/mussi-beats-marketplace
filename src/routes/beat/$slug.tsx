@@ -1,6 +1,6 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { Share2, ArrowLeft, Zap, ExternalLink } from "lucide-react";
-import { useCatalog, priceFor, licensesFor } from "../../lib/catalog";
+import { useCatalog } from "../../lib/catalog";
 import { usePlayer } from "../../lib/player";
 import { useI18n } from "../../lib/i18n";
 import { formatUSD } from "../../lib/money";
@@ -15,10 +15,9 @@ function BeatDetailPage() {
   const { slug } = Route.useParams();
   const { data: catalog, isLoading } = useCatalog();
   const { current, playing, toggle } = usePlayer();
-  const { t, tl, lang } = useI18n();
+  const { t, lang } = useI18n();
 
   const beats = catalog?.beats ?? [];
-  const licenses = catalog?.licenses ?? [];
   const beat = beats.find((b) => b.slug === slug);
 
   if (isLoading) {
@@ -46,7 +45,6 @@ function BeatDetailPage() {
   }
 
   const isCurrentPlaying = current?.id === beat.id && playing;
-  const availableLicenses = licensesFor(beat, licenses);
 
   const handleShare = async () => {
     const url = window.location.href;
@@ -142,65 +140,6 @@ function BeatDetailPage() {
           </div>
         }
       />
-
-      <section className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-border/60 pb-4">
-          <div>
-            <h2 className="font-display font-black text-2xl text-foreground">{t("lic.title")}</h2>
-            <p className="text-xs sm:text-sm text-muted-foreground">{t("lic.sub")}</p>
-          </div>
-          <Link
-            to="/licencas"
-            className="text-xs font-semibold text-primary hover:underline self-start sm:self-auto"
-          >
-            {t("beat.terms")} →
-          </Link>
-        </div>
-
-        {availableLicenses.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-8 text-center">{t("beat.noLicenses")}</p>
-        ) : (
-          <div className="divide-y divide-border/60">
-            {availableLicenses.map((lic) => {
-              const price = priceFor(beat, lic);
-
-              return (
-                <div
-                  key={lic.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-5"
-                >
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-display font-bold text-lg text-foreground">
-                        {tl(lic.name)}
-                      </h3>
-                      {lic.exclusive && (
-                        <span className="text-[10px] uppercase font-bold tracking-wider text-amber-400">
-                          {t("lic.exclusive")}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed max-w-xl">
-                      {tl(lic.summary)}
-                    </p>
-                    <p className="text-xs text-muted-foreground/80">
-                      {tl(lic.rights)} · {tl(lic.streams)}
-                    </p>
-                  </div>
-                  <div className="text-left sm:text-right shrink-0">
-                    <span className="font-display font-black text-2xl text-foreground">
-                      {formatUSD(price)}
-                    </span>
-                    <span className="block text-[10px] uppercase font-mono text-muted-foreground">
-                      USD
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
     </div>
   );
 }
