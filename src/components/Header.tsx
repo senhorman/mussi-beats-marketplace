@@ -9,23 +9,17 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-background/85 backdrop-blur-md transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Brand / Wordmark */}
-        <div className="flex items-center gap-8">
-          <Link
-            to="/"
-            className="group flex items-center gap-2.5 text-foreground hover:opacity-90 transition-opacity"
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        {/* Left: mobile menu toggle (mobile) / navigation (desktop) */}
+        <div className="flex items-center justify-start">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden flex items-center justify-center w-10 h-10 rounded-full border border-border/80 bg-surface/60 text-muted-foreground hover:text-foreground"
+            aria-label="Toggle menu"
           >
-            <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
-              <Disc3 className="w-4 h-4 animate-spin-slow text-primary" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-display font-black text-xl tracking-tighter text-foreground flex items-center gap-1">
-                Mussy
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary" />
-              </span>
-            </div>
-          </Link>
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-1">
@@ -53,9 +47,22 @@ export function Header() {
           </nav>
         </div>
 
-        {/* Right Actions: Lang switcher + Mobile menu toggle */}
-        <div className="flex items-center gap-2.5">
-          {/* Language Switcher */}
+        {/* Center: brand / wordmark */}
+        <Link
+          to="/"
+          className="justify-self-center group flex items-center gap-2.5 text-foreground hover:opacity-90 transition-opacity"
+        >
+          <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/30 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+            <Disc3 className="w-4 h-4 animate-spin-slow text-primary" />
+          </div>
+          <span className="font-brand text-xl tracking-tight text-foreground flex items-center gap-1">
+            MUSSY
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary" />
+          </span>
+        </Link>
+
+        {/* Right: language switcher */}
+        <div className="flex items-center justify-end">
           <div className="flex items-center rounded-full bg-surface/80 border border-border/80 p-0.5 text-xs font-semibold">
             <button
               type="button"
@@ -82,16 +89,6 @@ export function Header() {
               PT
             </button>
           </div>
-
-          {/* Mobile menu trigger */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden flex items-center justify-center w-10 h-10 rounded-full border border-border/80 bg-surface/60 text-muted-foreground hover:text-foreground"
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
         </div>
       </div>
 
