@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+﻿import { queryOptions, useQuery } from "@tanstack/react-query";
 import { DEFAULT_SETTINGS } from "./config";
 import { DEMO_BEATS, DEMO_LICENSES } from "./demo-data";
 import { fb, firebaseConfigured } from "./firebase";
@@ -23,8 +23,8 @@ async function loadCatalog(): Promise<Catalog> {
   ]);
   return {
     source: "firebase",
-    beats: b.docs.map((d) => ({ ...(d.data() as Beat), id: d.id })),
-    licenses: l.docs.map((d) => ({ ...(d.data() as License), id: d.id })),
+    beats: b.docs.map((d: any) => ({ ...(d.data() as Beat), id: d.id })),
+    licenses: l.docs.map((d: any) => ({ ...(d.data() as License), id: d.id })),
     settings: { ...DEFAULT_SETTINGS, ...((s.data() as Partial<StoreSettings>) ?? {}) },
   };
 }
