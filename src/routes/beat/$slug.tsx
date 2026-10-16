@@ -1,15 +1,5 @@
 ﻿import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import {
-  Play,
-  Pause,
-  Share2,
-  ArrowLeft,
-  Zap,
-  ExternalLink,
-  FileAudio,
-  FileArchive,
-  Sparkles,
-} from "lucide-react";
+import { Play, Pause, Share2, ArrowLeft, Zap, ExternalLink, Sparkles } from "lucide-react";
 import { useCatalog, priceFor, licensesFor } from "../../lib/catalog";
 import { usePlayer } from "../../lib/player";
 import { useI18n } from "../../lib/i18n";
@@ -304,28 +294,7 @@ function BeatDetailPage() {
                       {tl(lic.summary)}
                     </p>
 
-                    <div className="space-y-1.5 pt-2 border-t border-border/40">
-                      <span className="block text-[10px] font-mono uppercase text-muted-foreground">
-                        {t("lic.files")}
-                      </span>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {lic.fileKinds.map((k) => (
-                          <span
-                            key={k}
-                            className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded bg-black/40 text-foreground/90 border border-white/5 uppercase"
-                          >
-                            {k === "stems" ? (
-                              <FileArchive className="w-3 h-3 text-primary" />
-                            ) : (
-                              <FileAudio className="w-3 h-3 text-primary" />
-                            )}
-                            {k}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="text-xs text-muted-foreground space-y-1 pt-2">
+                    <div className="text-xs text-muted-foreground space-y-1 pt-2 border-t border-border/40">
                       <p className="flex items-start gap-1.5">
                         <span className="text-primary font-bold">•</span>
                         <span>{tl(lic.rights)}</span>

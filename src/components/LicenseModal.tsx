@@ -1,5 +1,5 @@
 ﻿import { Link } from "@tanstack/react-router";
-import { ShieldCheck, FileAudio, FileArchive, Zap, X, ExternalLink } from "lucide-react";
+import { ShieldCheck, Zap, X, ExternalLink } from "lucide-react";
 import type { Beat, License } from "../lib/types";
 import { useI18n } from "../lib/i18n";
 import { formatUSD } from "../lib/money";
@@ -61,8 +61,8 @@ export function LicenseModal({ beat, licenses, open, onClose }: LicenseModalProp
             <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
             <p className="leading-relaxed">
               {lang === "pt"
-                ? "Licenças oficiais sem royalties adicionais. Os arquivos masters em alta definição são entregues instantaneamente após o pagamento."
-                : "Official royalty-free licenses directly from the producer. High-definition master files delivered instantly after payment confirmation."}
+                ? "Licenças oficiais sem royalties adicionais. O pagamento e a entrega dos arquivos são feitos pela Payhip."
+                : "Official royalty-free licenses directly from the producer. Payment and file delivery are handled by Payhip."}
             </p>
           </div>
 
@@ -79,8 +79,8 @@ export function LicenseModal({ beat, licenses, open, onClose }: LicenseModalProp
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {lang === "pt"
-                    ? "Pagamento e download seguros pelo Payhip"
-                    : "Secure payment and download on Payhip"}
+                    ? "Pagamento e entrega seguros pela Payhip"
+                    : "Secure payment and delivery via Payhip"}
                 </span>
               </div>
               <span className="flex items-center gap-2">
@@ -125,22 +125,6 @@ export function LicenseModal({ beat, licenses, open, onClose }: LicenseModalProp
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground">{tl(lic.summary)}</p>
-
-                      <div className="flex items-center gap-1.5 pt-1.5 flex-wrap">
-                        {lic.fileKinds.map((k) => (
-                          <span
-                            key={k}
-                            className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded bg-black/40 text-muted-foreground border border-white/5 uppercase"
-                          >
-                            {k === "stems" ? (
-                              <FileArchive className="w-3 h-3 text-primary" />
-                            ) : (
-                              <FileAudio className="w-3 h-3 text-primary" />
-                            )}
-                            {k}
-                          </span>
-                        ))}
-                      </div>
                     </div>
 
                     <div className="text-right shrink-0">

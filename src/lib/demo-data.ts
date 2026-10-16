@@ -13,7 +13,6 @@ export const DEMO_LICENSES: License[] = [
     demo: true,
     name: t("MP3 Lease", "MP3 Lease"),
     priceCents: 2900,
-    fileKinds: ["mp3"],
     active: true,
     exclusive: false,
     summary: t("Non-exclusive. Untagged MP3.", "Não exclusiva. MP3 sem tag."),
@@ -33,8 +32,8 @@ export const DEMO_LICENSES: License[] = [
       "Proibido revender o beat. Proibido registrar no Content ID.",
     ),
     delivery: t(
-      "Instant download after payment confirmation.",
-      "Download imediato após confirmação do pagamento.",
+      "Delivered by Payhip after payment confirmation.",
+      "Entregue pela Payhip após a confirmação do pagamento.",
     ),
     terms: REVIEW,
   },
@@ -44,7 +43,6 @@ export const DEMO_LICENSES: License[] = [
     demo: true,
     name: t("WAV Lease", "WAV Lease"),
     priceCents: 4900,
-    fileKinds: ["wav", "mp3"],
     active: true,
     exclusive: false,
     summary: t(
@@ -64,8 +62,8 @@ export const DEMO_LICENSES: License[] = [
       "Proibido revender o beat. Proibido registrar no Content ID.",
     ),
     delivery: t(
-      "Instant download after payment confirmation.",
-      "Download imediato após confirmação do pagamento.",
+      "Delivered by Payhip after payment confirmation.",
+      "Entregue pela Payhip após a confirmação do pagamento.",
     ),
     terms: REVIEW,
   },
@@ -75,7 +73,6 @@ export const DEMO_LICENSES: License[] = [
     demo: true,
     name: t("Trackout / Stems", "Trackout / Stems"),
     priceCents: 9900,
-    fileKinds: ["stems", "wav", "mp3"],
     active: true,
     exclusive: false,
     summary: t(
@@ -98,8 +95,8 @@ export const DEMO_LICENSES: License[] = [
     monetization: t("Streaming, videos and live shows.", "Streaming, vídeos e shows."),
     restrictions: t("No resale of stems or the beat.", "Proibido revender stems ou o beat."),
     delivery: t(
-      "Instant download after payment confirmation.",
-      "Download imediato após confirmação do pagamento.",
+      "Delivered by Payhip after payment confirmation.",
+      "Entregue pela Payhip após a confirmação do pagamento.",
     ),
     terms: REVIEW,
   },
@@ -109,7 +106,6 @@ export const DEMO_LICENSES: License[] = [
     demo: true,
     name: t("Unlimited", "Unlimited"),
     priceCents: 19900,
-    fileKinds: ["stems", "wav", "mp3"],
     active: true,
     exclusive: false,
     summary: t(
@@ -135,8 +131,8 @@ export const DEMO_LICENSES: License[] = [
       "Proibido revender. Proibido Content ID.",
     ),
     delivery: t(
-      "Instant download after payment confirmation.",
-      "Download imediato após confirmação do pagamento.",
+      "Delivered by Payhip after payment confirmation.",
+      "Entregue pela Payhip após a confirmação do pagamento.",
     ),
     terms: REVIEW,
   },
@@ -146,7 +142,6 @@ export const DEMO_LICENSES: License[] = [
     demo: true,
     name: t("Exclusive", "Exclusiva"),
     priceCents: 79900,
-    fileKinds: ["stems", "wav", "mp3"],
     active: false,
     exclusive: true,
     summary: t(
@@ -166,8 +161,8 @@ export const DEMO_LICENSES: License[] = [
       "Licenças não exclusivas anteriores continuam válidas.",
     ),
     delivery: t(
-      "Instant download; contract sent by email.",
-      "Download imediato; contrato enviado por e-mail.",
+      "Delivered by Payhip; contract sent by email.",
+      "Entregue pela Payhip; contrato enviado por e-mail.",
     ),
     terms: REVIEW,
   },

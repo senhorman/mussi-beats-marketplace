@@ -1,6 +1,4 @@
 export type L = { en: string; pt: string };
-export type FileKind = "mp3" | "wav" | "stems";
-export const FILE_KINDS: FileKind[] = ["mp3", "wav", "stems"];
 
 export const LICENSE_TEXT_FIELDS = [
   "summary",
@@ -20,7 +18,6 @@ export interface License extends Record<LicenseTextField, L> {
   order: number;
   name: L;
   priceCents: number;
-  fileKinds: FileKind[];
   active: boolean;
   exclusive: boolean;
   demo?: boolean;
@@ -52,10 +49,6 @@ export interface Beat {
   demo?: boolean;
   licensePrices?: Record<string, number>;
   disabledLicenses?: string[];
-  /** Storage paths of private sale files. Never public URLs. */
-  privateFiles?: Partial<Record<FileKind, string>>;
-  /** Owner-provided download URLs (Drive/Dropbox/etc). Revealed only after payment. */
-  downloads?: Partial<Record<FileKind, string>>;
   notes?: string;
   /** Stable short code used for the shareable short link (/s/<code>). */
   shortCode?: string | undefined;
@@ -76,7 +69,6 @@ export interface StoreSettings {
   sellerCountry: string;
   terms: L;
   privacy: L;
-  downloadPolicy: L;
 }
 
 export type OrderStatus = "pending" | "paid" | "failed" | "canceled" | "refunded";

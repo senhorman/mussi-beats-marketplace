@@ -86,13 +86,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Official beat store by independent music producer Mussy. Direct licensing, instant download, no account needed.",
+          "Official beat store by independent music producer Mussy. Direct licensing, secure delivery via Payhip, no account needed.",
       },
       { property: "og:title", content: "Mussy — Original Beats & Instrumentals" },
       {
         property: "og:description",
         content:
-          "Official beat store by independent music producer Mussy. Direct licensing, instant download, no account needed.",
+          "Official beat store by independent music producer Mussy. Direct licensing, secure delivery via Payhip, no account needed.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -15,7 +15,6 @@ import {
   Star,
   Video,
   Save,
-  Download,
   Link2,
   Check,
 } from "lucide-react";
@@ -24,7 +23,7 @@ import { useCatalog } from "../../lib/catalog";
 import { useI18n } from "../../lib/i18n";
 import { formatUSD } from "../../lib/money";
 import { CoverArt } from "../../components/CoverArt";
-import type { Beat, FileKind, License } from "../../lib/types";
+import type { Beat, License } from "../../lib/types";
 import { parseYoutubeId } from "../../lib/youtube";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -109,12 +108,6 @@ function AdminDashboardPage() {
     } catch {
       toast.error(lang === "pt" ? "Imagem inválida." : "Invalid image.");
     }
-  };
-
-  const setDownloadLink = (kind: FileKind, value: string) => {
-    setEditingBeat((prev) =>
-      prev ? { ...prev, downloads: { ...(prev.downloads ?? {}), [kind]: value } } : prev,
-    );
   };
 
   useEffect(() => {
@@ -832,36 +825,15 @@ function AdminDashboardPage() {
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-black/40 border border-primary/20 space-y-3">
-                <span className="font-semibold text-primary block">
-                  {lang === "pt"
-                    ? "Links de download (liberados só após o pagamento)"
-                    : "Download links (released only after payment)"}
-                </span>
-                {(["mp3", "wav", "stems"] as FileKind[]).map((kind) => (
-                  <div key={kind} className="space-y-1">
-                    <label className="text-[11px] uppercase font-mono text-muted-foreground">
-                      {kind}
-                    </label>
-                    <input
-                      type="url"
-                      value={editingBeat.downloads?.[kind] ?? ""}
-                      onChange={(e) => setDownloadLink(kind, e.target.value)}
-                      placeholder="https://drive.google.com/..."
-                      className="w-full px-3 py-2 rounded-lg bg-surface border border-border text-foreground outline-none font-mono"
-                    />
-                  </div>
-                ))}
-              </div>
-
               <div className="p-4 rounded-xl bg-black/40 border border-primary/20 space-y-2">
                 <div className="flex items-center gap-2 text-primary font-bold">
-                  <Upload className="w-4 h-4" />
-                  <span>Separação Segura de Arquivos</span>
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>{lang === "pt" ? "Entrega pela Payhip" : "Delivery by Payhip"}</span>
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Prévia pública para audição e masters privados (MP3, WAV, Stems ZIP) liberados
-                  após compra.
+                  {lang === "pt"
+                    ? "O pagamento e a entrega dos arquivos são feitos inteiramente pela Payhip. Nenhum arquivo ou link de download fica armazenado nesta loja."
+                    : "Payment and file delivery are handled entirely by Payhip. No files or download links are stored in this store."}
                 </p>
               </div>
 
@@ -940,7 +912,6 @@ function AdminDashboardPage() {
                 </div>
                 <p className="text-xs text-muted-foreground">{tl(lic.summary)}</p>
                 <div className="text-xs space-y-1 pt-2 border-t border-border/40 text-muted-foreground">
-                  <p>• Arquivos: {lic.fileKinds.join(", ").toUpperCase()}</p>
                   <p>• Streams: {tl(lic.streams)}</p>
                 </div>
               </div>
@@ -984,8 +955,8 @@ function AdminDashboardPage() {
 
             <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
               {lang === "pt"
-                ? "A prévia de áudio pode usar um link do YouTube. Os links de download continuam privados e servem apenas como referência interna."
-                : "The audio preview can use a YouTube link. Download links stay private and are kept as an internal reference only."}
+                ? "A prévia de áudio pode usar um link do YouTube. A entrega dos arquivos é feita pela Payhip — esta loja não armazena arquivos nem links de download."
+                : "The audio preview can use a YouTube link. File delivery is handled by Payhip — this store stores no files or download links."}
             </p>
 
             <div className="p-4 rounded-xl bg-black/40 border border-primary/20 space-y-2">

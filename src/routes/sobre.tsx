@@ -48,9 +48,9 @@ function AboutPage() {
             </p>
           </div>
           <div className="space-y-1">
-            <span className="font-display font-black text-3xl text-primary">Instant</span>
+            <span className="font-display font-black text-3xl text-primary">Payhip</span>
             <p className="text-xs text-muted-foreground uppercase font-mono tracking-wider">
-              {lang === "pt" ? "Entrega Digital" : "Digital Delivery"}
+              {lang === "pt" ? "Compra & Entrega" : "Checkout & Delivery"}
             </p>
           </div>
           <div className="space-y-1">

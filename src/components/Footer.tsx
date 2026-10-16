@@ -21,8 +21,8 @@ export function Footer() {
             </Link>
             <p className="max-w-md text-xs sm:text-sm text-muted-foreground leading-relaxed">
               {lang === "pt"
-                ? "Loja oficial de instrumentais autorais e exclusivos do produtor musical Mussy. Licenciamento direto, audição sem fricção e entrega imediata sem necessidade de conta."
-                : "Official original beat store by independent music producer Mussy. Direct licensing, rapid previewing, and instant delivery with no account required."}
+                ? "Loja oficial de instrumentais autorais e exclusivos do produtor musical Mussy. Licenciamento direto, audição sem fricção e entrega segura pela Payhip, sem necessidade de conta."
+                : "Official original beat store by independent music producer Mussy. Direct licensing, rapid previewing, and secure delivery via Payhip with no account required."}
             </p>
             <div className="flex items-center gap-3 text-xs text-muted-foreground pt-1">
               <span className="inline-flex items-center gap-1.5 text-foreground/80">

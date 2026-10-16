@@ -1,12 +1,5 @@
 ﻿import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ShieldCheck,
-  FileAudio,
-  FileArchive,
-  AlertTriangle,
-  ArrowRight,
-  Check,
-} from "lucide-react";
+import { ShieldCheck, AlertTriangle, ArrowRight, Check } from "lucide-react";
 import { useCatalog } from "../lib/catalog";
 import { useI18n } from "../lib/i18n";
 import { formatUSD } from "../lib/money";
@@ -82,28 +75,6 @@ function LicensesPage() {
               <p className="text-xs text-foreground/90 font-medium leading-relaxed">
                 {tl(lic.summary)}
               </p>
-
-              {/* Files */}
-              <div className="space-y-1.5">
-                <span className="block text-[11px] font-mono uppercase text-muted-foreground">
-                  {t("lic.files")}
-                </span>
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {lic.fileKinds.map((k) => (
-                    <span
-                      key={k}
-                      className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded bg-black/40 text-foreground border border-white/5 uppercase"
-                    >
-                      {k === "stems" ? (
-                        <FileArchive className="w-3 h-3 text-primary" />
-                      ) : (
-                        <FileAudio className="w-3 h-3 text-primary" />
-                      )}
-                      {k}
-                    </span>
-                  ))}
-                </div>
-              </div>
 
               {/* Detailed Breakdown */}
               <div className="space-y-3 text-xs pt-2 border-t border-border/40">
