@@ -1,13 +1,14 @@
-﻿import { createFileRoute } from "@tanstack/react-router";
+﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
-import { Disc3, AlertCircle, Music2, RefreshCw } from "lucide-react";
-import { useCatalog, startingPrice } from "../lib/catalog";
+import { Disc3, AlertCircle, Music2, RefreshCw, ArrowRight } from "lucide-react";
+import { useCatalog } from "../lib/catalog";
 import { useI18n } from "../lib/i18n";
 import { BeatRow } from "../components/BeatRow";
-import { FilterBar, type FilterState } from "../components/FilterBar";
 import { SearchBar } from "../components/SearchBar";
 import { LicenseModal } from "../components/LicenseModal";
 import type { Beat } from "../lib/types";
+
+const HOME_LIMIT = 5;
 
 export const Route = createFileRoute("/")({
   component: IndexPage,
@@ -15,99 +16,35 @@ export const Route = createFileRoute("/")({
 
 function IndexPage() {
   const { data: catalog, isLoading, isError, refetch } = useCatalog();
-  const { t, tl, lang } = useI18n();
+  const { t } = useI18n();
 
   const [selectedBeatForLicenses, setSelectedBeatForLicenses] = useState<Beat | null>(null);
-
-  const [filters, setFilters] = useState<FilterState>({
-    search: "",
-    genre: "",
-    vibe: "",
-    key: "",
-    bpmMin: 0,
-    bpmMax: 200,
-    maxPrice: 50000,
-    sort: "newest",
-    selectedTag: "",
-  });
+  const [search, setSearch] = useState("");
 
   const beats = catalog?.beats ?? [];
   const licenses = catalog?.licenses ?? [];
   const isDemo = catalog?.source === "demo";
 
-  // Derive filter options
-  const genres = useMemo(
-    () => Array.from(new Set(beats.map((b) => b.genre))).filter(Boolean),
-    [beats],
-  );
-  const vibes = useMemo(
-    () => Array.from(new Set(beats.map((b) => b.vibe))).filter(Boolean),
-    [beats],
-  );
-  const keys = useMemo(
-    () => Array.from(new Set(beats.map((b) => b.musicalKey).filter(Boolean) as string[])),
-    [beats],
-  );
-  const tags = useMemo(() => {
-    const set = new Set<string>();
-    beats.forEach((b) => b.tags.forEach((tag) => set.add(tag)));
-    return Array.from(set);
-  }, [beats]);
-
-  // Featured beats
   const featuredBeats = useMemo(() => beats.filter((b) => b.featured), [beats]);
 
-  // Filter & sort beats
   const filteredBeats = useMemo(() => {
+    const q = search.toLowerCase().trim();
     return beats
       .filter((beat) => {
-        if (filters.search) {
-          const q = filters.search.toLowerCase().trim();
-          const matchTitle = beat.title.toLowerCase().includes(q);
-          const matchGenre = beat.genre.toLowerCase().includes(q);
-          const matchVibe = beat.vibe.toLowerCase().includes(q);
-          const matchKey = beat.musicalKey?.toLowerCase().includes(q) ?? false;
-          const matchTag = beat.tags.some((tag) => tag.toLowerCase().includes(q));
-          const matchBpm = beat.bpm.toString().includes(q);
-          if (!matchTitle && !matchGenre && !matchVibe && !matchKey && !matchTag && !matchBpm) {
-            return false;
-          }
-        }
-
-        if (filters.genre && beat.genre !== filters.genre) return false;
-        if (filters.vibe && beat.vibe !== filters.vibe) return false;
-        if (filters.key && beat.musicalKey !== filters.key) return false;
-        if (filters.selectedTag && !beat.tags.includes(filters.selectedTag)) return false;
-        if (filters.bpmMin > 0 && beat.bpm < filters.bpmMin) return false;
-        if (filters.bpmMax < 200 && beat.bpm > filters.bpmMax) return false;
-
-        if (filters.maxPrice < 50000) {
-          const price = startingPrice(beat, licenses);
-          if (price !== null && price > filters.maxPrice) return false;
-        }
-
-        return true;
+        if (!q) return true;
+        return (
+          beat.title.toLowerCase().includes(q) ||
+          beat.genre.toLowerCase().includes(q) ||
+          beat.vibe.toLowerCase().includes(q) ||
+          (beat.musicalKey?.toLowerCase().includes(q) ?? false) ||
+          beat.tags.some((tag) => tag.toLowerCase().includes(q)) ||
+          beat.bpm.toString().includes(q)
+        );
       })
-      .sort((a, b) => {
-        switch (filters.sort) {
-          case "popular":
-            return b.popularity - a.popularity;
-          case "bpmAsc":
-            return a.bpm - b.bpm;
-          case "bpmDesc":
-            return b.bpm - a.bpm;
-          case "priceAsc":
-          case "priceDesc": {
-            const pa = startingPrice(a, licenses) ?? Infinity;
-            const pb = startingPrice(b, licenses) ?? Infinity;
-            return filters.sort === "priceAsc" ? pa - pb : pb - pa;
-          }
-          case "newest":
-          default:
-            return new Date(b.releasedAt).getTime() - new Date(a.releasedAt).getTime();
-        }
-      });
-  }, [beats, filters, licenses]);
+      .sort((a, b) => new Date(b.releasedAt).getTime() - new Date(a.releasedAt).getTime());
+  }, [beats, search]);
+
+  const visibleBeats = filteredBeats.slice(0, HOME_LIMIT);
 
   const scrollToCatalog = () => {
     const el = document.getElementById("catalog-section");
@@ -142,11 +79,7 @@ function IndexPage() {
           </p>
 
           <div className="pt-2 max-w-xl mx-auto w-full">
-            <SearchBar
-              value={filters.search}
-              onChange={(value) => setFilters({ ...filters, search: value })}
-              onSubmit={scrollToCatalog}
-            />
+            <SearchBar value={search} onChange={setSearch} onSubmit={scrollToCatalog} />
           </div>
         </div>
       </section>
@@ -166,7 +99,7 @@ function IndexPage() {
           </div>
         )}
 
-        {!filters.search && !filters.selectedTag && featuredBeats.length > 0 && (
+        {!search && featuredBeats.length > 0 && (
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <h2 className="font-display font-bold text-lg text-foreground tracking-tight">
@@ -190,16 +123,6 @@ function IndexPage() {
           <div className="flex items-center justify-between">
             <h2 className="font-display font-bold text-xl text-foreground">{t("catalog.all")}</h2>
           </div>
-
-          <FilterBar
-            filters={filters}
-            onChange={setFilters}
-            genres={genres}
-            vibes={vibes}
-            keys={keys}
-            tags={tags}
-            totalResults={filteredBeats.length}
-          />
         </div>
 
         {isLoading && (
@@ -228,7 +151,7 @@ function IndexPage() {
           <>
             {filteredBeats.length > 0 ? (
               <div className="space-y-2.5">
-                {filteredBeats.map((beat) => (
+                {visibleBeats.map((beat) => (
                   <BeatRow
                     key={beat.id}
                     beat={beat}
@@ -254,23 +177,23 @@ function IndexPage() {
                 <p className="text-sm text-muted-foreground">{t("catalog.noMatchBody")}</p>
                 <button
                   type="button"
-                  onClick={() =>
-                    setFilters({
-                      search: "",
-                      genre: "",
-                      vibe: "",
-                      key: "",
-                      bpmMin: 0,
-                      bpmMax: 200,
-                      maxPrice: 50000,
-                      sort: "newest",
-                      selectedTag: "",
-                    })
-                  }
+                  onClick={() => setSearch("")}
                   className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90"
                 >
                   {t("f.clear")}
                 </button>
+              </div>
+            )}
+
+            {beats.length > 0 && (
+              <div className="pt-4 flex justify-center">
+                <Link
+                  to="/catalog"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-border/80 hover:bg-surface text-sm font-semibold text-foreground transition-colors"
+                >
+                  <span>{t("home.moreBeats")}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
               </div>
             )}
           </>

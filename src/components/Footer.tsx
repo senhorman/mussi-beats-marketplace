@@ -40,7 +40,7 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link to="/" className="hover:text-foreground transition-colors">
+                <Link to="/catalog" className="hover:text-foreground transition-colors">
                   {t("nav.catalog")}
                 </Link>
               </li>
