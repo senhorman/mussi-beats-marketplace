@@ -75,9 +75,9 @@
 }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 h-11 text-sm font-semibold transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none; }
-  .btn-primary { @apply btn bg-primary text-primary-foreground hover:bg-primary/85; }
-  .btn-ghost { @apply btn border border-input bg-transparent text-foreground hover:bg-accent; }
+  .btn, .btn-primary, .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 h-11 text-sm font-semibold transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-primary { @apply bg-primary text-primary-foreground hover:bg-primary/85; }
+  .btn-ghost { @apply border border-input bg-transparent text-foreground hover:bg-accent; }
   .btn-sm { @apply h-9 px-3 text-xs; }
   .icon-btn { @apply inline-flex size-10 items-center justify-center rounded-full border border-input text-foreground transition-colors hover:bg-accent; }
   .input { @apply h-11 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring; }
