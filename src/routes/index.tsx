@@ -97,10 +97,15 @@ function IndexPage() {
             playsInline
             preload="metadata"
             poster="/hero-poster.webp"
+            onEnded={(event) => {
+              const el = event.currentTarget;
+              el.currentTime = 0;
+              void el.play().catch(() => {});
+            }}
             className="h-full w-full object-cover object-[50%_35%] opacity-20"
           >
-            <source src="/hero.webm" type="video/webm" />
             <source src="/hero.mp4" type="video/mp4" />
+            <source src="/hero.webm" type="video/webm" />
           </video>
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent" />
         </div>
