@@ -9,6 +9,7 @@ import { LicenseModal } from "../components/LicenseModal";
 import type { Beat } from "../lib/types";
 
 const HOME_LIMIT = 5;
+const SWAP_MS = 1500;
 
 export const Route = createFileRoute("/")({
   component: IndexPage,
@@ -49,7 +50,7 @@ function IndexPage() {
   const visibleBeats = filteredBeats.slice(0, HOME_LIMIT);
 
   useEffect(() => {
-    const frameId = setInterval(() => setFrame((f) => (f === 0 ? 1 : 0)), 1500);
+    const frameId = setInterval(() => setFrame((f) => (f === 0 ? 1 : 0)), SWAP_MS);
     const tiltId = setInterval(() => setTilt((t) => (t < 0 ? 1 : -1)), 650);
     return () => {
       clearInterval(frameId);
@@ -224,7 +225,14 @@ function IndexPage() {
             WHO I AM
           </h2>
 
-          <div className="relative mx-auto w-72 h-72 sm:w-96 sm:h-96">
+          <div
+            className="relative mx-auto w-72 h-72 sm:w-96 sm:h-96"
+            style={{
+              transform: `translateY(${frame === 0 ? "-1%" : "1%"})`,
+              transition: `transform ${SWAP_MS}ms ease-in-out`,
+              willChange: "transform",
+            }}
+          >
             <img
               src="/me1.png"
               alt="Naamã Gabriel"
